@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בדיקה שלב-אחר-שלב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20302B;
+    --ink-soft:#4B5B55;
+    --paper:#F1F3EE;
+    --card:#FFFFFF;
+    --line:#DCE1D9;
+    --teal:#2F6F6B;
+    --teal-deep:#1E4B48;
+    --amber:#D98F33;
+    --amber-soft:#F4E3C6;
+    --rust:#B5533C;
+    --rust-soft:#F3E0DA;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Heebo', sans-serif;
+    line-height:1.6;
+    padding:32px 16px 64px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{margin-bottom:26px;}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--teal-deep);letter-spacing:.04em;margin-bottom:6px;}
+  h1{font-family:'Frank Ruhl Libre', serif;font-weight:700;font-size:clamp(26px,4vw,34px);margin:0 0 10px;}
+  .lead{color:var(--ink-soft);font-size:15px;max-width:60ch;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 24px;margin-bottom:18px;}
+  .card h2{font-family:'Frank Ruhl Libre', serif;font-size:18px;font-weight:700;margin:0 0 4px;}
+  .card .hint{font-size:13px;color:var(--ink-soft);margin:0 0 16px;}
+
+  /* level + traits (setup cards) */
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:480px){.level-grid{grid-template-columns:1fr;}}
+  .level-option, .chip{
+    border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;
+    background:#fff;transition:border-color .15s ease, background .15s ease;user-select:none;font-size:13.5px;
+  }
+  .level-option strong{display:block;font-size:14px;margin-bottom:2px;}
+  .level-option span{color:var(--ink-soft);font-size:12px;}
+  .level-option:hover, .chip:hover{border-color:var(--teal);}
+  .level-option.selected, .chip.selected{border-color:var(--teal);background:#EAF3F2;}
+  .chip-list{display:flex;flex-wrap:wrap;gap:9px;}
+  .chip{border-radius:999px;padding:8px 15px;}
+
+  #setup-note{display:none;}
+  #setup-note.visible{display:block;}
+
+  /* ---------- step engine ---------- */
+  #engine-card{display:none;}
+  #engine-card.visible{display:block;}
+
+  .dots{display:flex;gap:10px;justify-content:center;margin-bottom:22px;}
+  .dot{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid var(--line);
+    background:#fff;
+    transition:all .25s ease;
+  }
+  .dot.current{transform:scale(1.35); border-color:var(--ink-soft);}
+  .dot.zone-low{background:var(--rust); border-color:var(--rust);}
+  .dot.zone-mid{background:var(--amber); border-color:var(--amber);}
+  .dot.zone-high{background:var(--teal); border-color:var(--teal);}
+
+  .q-counter{text-align:center;font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .q-title{
+    font-family:'Frank Ruhl Libre', serif;
+    font-size:22px;
+    font-weight:700;
+    text-align:center;
+    margin:0 0 6px;
+    min-height:60px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .q-sub{text-align:center;font-size:13px;color:var(--ink-soft);margin-bottom:24px;}
+
+  .meter-label{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    min-height:18px;
+  }
+  .meter-track{
+    display:flex;
+    gap:4px;
+    height:34px;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .meter-zone{
+    flex:1;
+    cursor:pointer;
+    background:var(--line);
+    transition:opacity .15s ease, transform .15s ease;
+    opacity:.5;
+  }
+  .meter-zone.z0{background:var(--rust);}
+  .meter-zone.z1{background:var(--amber);}
+  .meter-zone.z2{background:var(--teal);}
+  .meter-zone.chosen{opacity:1; transform:scaleY(1.12);}
+  .meter-labels-row{display:flex;justify-content:space-between;text-align:center;font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;}
+  .meter-labels-row span{flex:1;}
+
+  .reveal{
+    display:none;
+    border-radius:10px;
+    padding:12px 15px;
+    font-size:13px;
+    margin-top:6px;
+  }
+  .reveal.visible{display:block;}
+  .reveal.tip{background:var(--rust-soft); color:#7A3826;}
+  .reveal.affirm{background:#EAF3F2; color:var(--teal-deep);}
+  .reveal textarea{
+    width:100%;margin-top:8px;
+    border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;
+    font-family:inherit;font-size:13.5px;resize:vertical;min-height:50px;
+  }
+
+  .nav-row{display:flex;gap:10px;margin-top:22px;}
+  .nav-btn{
+    flex:1;
+    border:none;border-radius:10px;
+    padding:13px;
+    font-family:inherit;font-size:14.5px;font-weight:600;
+    cursor:pointer;
+  }
+  .nav-btn.prev{background:#fff;border:1.5px solid var(--line);color:var(--ink-soft);}
+  .nav-btn.next{background:var(--teal-deep);color:#fff;}
+  .nav-btn.next:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;}
+  .nav-btn:hover:not(:disabled){opacity:.9;}
+
+  /* summary */
+  #summary{display:none;text-align:center;}
+  #summary.visible{display:block;}
+  #summary h2{font-family:'Frank Ruhl Libre', serif;font-size:22px;}
+  .summary-dots{display:flex;justify-content:center;gap:12px;margin:16px 0 18px;}
+  .summary-dots .dot{width:18px;height:18px;}
+  .summary-msg{font-size:14px;color:var(--ink-soft);margin-bottom:20px;}
+  .teach-back{
+    background:#FBFAF6;border:1.5px solid var(--line);border-radius:10px;
+    padding:16px;text-align:right;margin-bottom:16px;
+  }
+  .teach-back label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;}
+  .teach-back textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;
+    font-family:inherit;font-size:13.5px;resize:vertical;min-height:60px;
+  }
+  .restart-btn{
+    background:none;border:1.5px solid var(--line);color:var(--ink-soft);
+    border-radius:8px;padding:10px 18px;font-family:inherit;font-size:13px;cursor:pointer;
+  }
+  .restart-btn:hover{border-color:var(--teal); color:var(--teal-deep);}
+
+  .footnote{font-size:12px;color:var(--ink-soft);margin-top:26px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">שלב 6 · בקרת איכות</div>
+    <h1>בואו נבדוק, שאלה בכל פעם</h1>
+    <p class="lead">לפני שממשיכים עם התשובה של הבינה — עוברים על ארבע שאלות, אחת בכל פעם. בכל שאלה מנחשים קודם כמה בטוחים, ואז מחליטים אם צריך לבדוק שוב.</p>
+  </header>
+
+  <!-- SETUP: level -->
+  <div class="card">
+    <h2>מי מוביל את הבדיקה הפעם?</h2>
+    <p class="hint">בהתאם לרמת האחריות שהילד/ה נמצא/ת בה כרגע.</p>
+    <div class="level-grid" id="level-options">
+      <div class="level-option" data-level="1"><strong>1 · הורה מוביל</strong><span>אני מדגימ/ה בקול</span></div>
+      <div class="level-option" data-level="2"><strong>2 · יחד</strong><span>שואל/ת, הילד/ה עונה</span></div>
+      <div class="level-option" data-level="3"><strong>3 · רשת ביטחון</strong><span>הילד/ה מוביל/ה, אני בודק/ת</span></div>
+      <div class="level-option" data-level="4"><strong>4 · עצמאות</strong><span>הילד/ה לבד</span></div>
+    </div>
+  </div>
+
+  <!-- SETUP: traits -->
+  <div class="card">
+    <h2>אילו קשיים מהפרעת הקשב באים לידי ביטוי כרגע?</h2>
+    <p class="hint">לא חובה לבחור. הבחירה מתאימה את הטיפים שיופיעו לאורך הבדיקה למאפיינים הספציפיים של הילד/ה.</p>
+    <div class="chip-list" id="trait-chips">
+      <div class="chip" data-trait="impulsivity">אימפולסיביות</div>
+      <div class="chip" data-trait="hyperactivity">היפראקטיביות</div>
+      <div class="chip" data-trait="working_memory">קושי בזיכרון עבודה</div>
+      <div class="chip" data-trait="flexibility">קושי בגמישות מחשבתית</div>
+      <div class="chip" data-trait="emotional_regulation">קושי בויסות רגשי / תסכול מהיר</div>
+      <div class="chip" data-trait="organization">קושי בסדר וארגון</div>
+      <div class="chip" data-trait="task_initiation">קושי בגיוס ללמידה</div>
+      <div class="chip" data-trait="time_regulation">קושי בעמידה בזמנים</div>
+      <div class="chip" data-trait="sustained_attention">קושי בשמירה על קשב לאורך זמן</div>
+    </div>
+  </div>
+
+  <!-- SETUP: learning difficulties (independent axis, affects the tool itself) -->
+  <div class="card">
+    <h2>קשיי למידה נלווים (לא חובה)</h2>
+    <p class="hint">שונה מקשיי הקשב למעלה — אלה משפיעים על איך הכלי הזה עצמו מוצג לילד/ה, לא רק על תוכן התשובה.</p>
+    <div class="chip-list" id="learning-chips">
+      <div class="chip" data-learning="reading">קושי בקריאה</div>
+      <div class="chip" data-learning="reading_comprehension">קושי בהבנת הנקרא</div>
+      <div class="chip" data-learning="writing">קושי בכתיבה</div>
+      <div class="chip" data-learning="expression">קושי בהבעה (בכתב / בעל פה)</div>
+    </div>
+    <div class="reveal tip" id="setup-note"></div>
+    <button class="nav-btn next" id="start-btn" style="margin-top:18px;">התחילו את הבדיקה</button>
+  </div>
+
+  <!-- ENGINE -->
+  <div class="card" id="engine-card">
+    <div class="dots" id="dots"></div>
+    <div class="q-counter" id="q-counter"></div>
+    <div class="q-title" id="q-title"></div>
+    <p class="q-sub" id="q-sub"></p>
+
+    <div class="meter-label" id="meter-label">&nbsp;</div>
+    <div class="meter-track" id="meter-track">
+      <div class="meter-zone z0" data-zone="0"></div>
+      <div class="meter-zone z1" data-zone="1"></div>
+      <div class="meter-zone z2" data-zone="2"></div>
+    </div>
+    <div class="meter-labels-row">
+      <span>לא בטוח/ה</span>
+      <span>קצת</span>
+      <span>בטוח/ה</span>
+    </div>
+
+    <div class="reveal tip" id="q-tip"></div>
+    <div class="reveal affirm" id="q-affirm"></div>
+    <div class="reveal tip" id="risk-box">
+      <span>רשמו כאן מה בדיוק כדאי לבדוק שוב:</span>
+      <textarea id="risk-text" placeholder="למשל: התאריך שהוזכר, המספר בשלב 2..."></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" id="prev-btn">הקודם</button>
+      <button class="nav-btn next" id="next-btn" disabled>המשך</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card" id="summary">
+    <h2>סיכום הבדיקה</h2>
+    <div class="summary-dots" id="summary-dots"></div>
+    <p class="summary-msg" id="summary-msg"></p>
+    <div class="teach-back">
+      <label>בונוס: תסביר/י במילים שלך מה הבינה עזרה לך להבין</label>
+      <textarea id="teach-back-text" placeholder="אם אתה יכול/ה להסביר את זה בלי להסתכל שוב — סימן שהבנת."></textarea>
+    </div>
+    <button class="restart-btn" id="restart-btn">בדיקה חדשה</button>
+  </div>
+
+  <p class="footnote">אם משהו לא עבר את הבדיקה — זו לא "טעות", זו בדיוק הסיבה שבודקים.</p>
+
+</div>
+
+<script>
+(function(){
+  const FRAMING = {
+    1: 'קראו את השאלות בקול, ובצעו את הבדיקה בעצמכם מול הילד/ה.',
+    2: 'שאלו כל שאלה בקול, ותנו לילד/ה לבחור על המד לפני שממשיכים.',
+    3: 'תנו לילד/ה לעבור על השאלות לבד, ועברו יחד על הסיכום בסוף.',
+    4: 'תנו לילד/ה להפעיל את הבדיקה לבד. ביקורת מזדמנת שלכם מספיקה.'
+  };
+
+  const TRAIT_BANNER = {
+    working_memory: 'השאירו את המסך הזה גלוי לאורך כל הבדיקה — לא צריך לזכור כלום בעל-פה.',
+    emotional_regulation: 'נסחו את זה כ"בואו נבדוק ביחד" ולא כחיפוש טעות.',
+    time_regulation: 'הגבילו את כל הבדיקה ל-2–3 דקות בסך הכול.',
+    hyperactivity: 'אפשר לילד/ה לזוז או לעמוד תוך כדי הבדיקה — היא לא חייבת לקרות בישיבה דוממת.',
+    task_initiation: 'אם קשה להתחיל — התחילו את השאלה הראשונה יחד, בקול.',
+    sustained_attention: 'המסך מציג שאלה אחת בכל פעם בכוונה — זה עוזר לשמור על המיקוד לאורך כל הבדיקה.'
+  };
+
+  const LEARNING_BANNER = {
+    reading: 'מומלץ שההורה יקריא את השאלות בקול — גם אם הילד/ה עצמאי/ת בבדיקה עצמה.',
+    reading_comprehension: 'לפני שבוחרים במד, ודאו יחד שהילד/ה הבין/ה למה השאלה מתכוונת — אפשר לנסח אותה מחדש במילים פשוטות.'
+  };
+
+  const QUESTIONS = [
+    {
+      id: 'relevance',
+      title: 'זה עונה על מה ששאלתי?',
+      sub: 'קראו שוב את השאלה המקורית והשוו לתשובה שקיבלתם',
+      tip: { impulsivity: 'לפני שבוחרים במד — נסו לומר בקול למה זה עונה על השאלה, לא רק להסכים אוטומטית.' }
+    },
+    {
+      id: 'plausibility',
+      title: 'זה נשמע לי הגיוני, לפי מה שאני כבר יודע/ת?',
+      sub: 'אם משהו מרגיש "מוזר" או לא מסתדר — זה סימן לבדוק שוב',
+      tip: { impulsivity: 'עצרו רגע לפני שבוחרים במד, ותנו לילד/ה לנמק במשפט אחד.' }
+    },
+    {
+      id: 'verify',
+      title: 'יש לי דרך לבדוק את זה שוב?',
+      sub: 'ספר הלימוד, המורה, הורה, או מקור נוסף',
+      tip: { flexibility: 'אם קשה לחשוב איפה לבדוק — הציעו יחד שתי אפשרויות שונות לבחירה.', organization: 'אם קשה לזכור איפה אפשר לבדוק — הכינו מראש רשימה קבועה של 2–3 מקומות (ספר, מורה, הורה) ותלו אותה ליד.' }
+    },
+    {
+      id: 'risk',
+      title: 'יש כאן מספרים, תאריכים, שמות או ציטוטים?',
+      sub: 'אלה בדיוק המקומות שהבינה עלולה "לטעות בביטחון מלא"',
+      tip: {},
+      isRisk: true
+    }
+  ];
+
+  const ZONE_LABELS = ['לא בטוח/ה', 'קצת בטוח/ה', 'בטוח/ה'];
+
+  const state = { level: null, traits: [], learning: [], current: 0, answers: {} }; // answers[qid] = {zone, note}
+
+  // ---------- setup ----------
+  const levelOptions = document.querySelectorAll('.level-option');
+  levelOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      levelOptions.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.level = opt.dataset.level;
+    });
+  });
+
+  const traitChips = document.querySelectorAll('.chip[data-trait]');
+  const learningChips = document.querySelectorAll('.chip[data-learning]');
+  const setupNote = document.getElementById('setup-note');
+
+  function refreshSetupNote(){
+    const lines = [
+      ...state.traits.map(t => TRAIT_BANNER[t]),
+      ...state.learning.map(l => LEARNING_BANNER[l])
+    ].filter(Boolean);
+    if (lines.length) {
+      setupNote.innerHTML = lines.join('<br>');
+      setupNote.classList.add('visible');
+    } else {
+      setupNote.classList.remove('visible');
+    }
+  }
+
+  traitChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('selected');
+      const trait = chip.dataset.trait;
+      const idx = state.traits.indexOf(trait);
+      if (idx === -1) state.traits.push(trait); else state.traits.splice(idx, 1);
+      refreshSetupNote();
+    });
+  });
+
+  learningChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('selected');
+      const item = chip.dataset.learning;
+      const idx = state.learning.indexOf(item);
+      if (idx === -1) state.learning.push(item); else state.learning.splice(idx, 1);
+      refreshSetupNote();
+      applyLearningAdaptations();
+    });
+  });
+
+  function applyLearningAdaptations(){
+    let riskPlaceholder = 'למשל: התאריך שהוזכר, המספר בשלב 2...';
+    if (state.learning.includes('writing')) {
+      riskPlaceholder += ' (אפשר גם שההורה ירשום מה שהילד/ה אומר בעל פה)';
+    }
+    riskText.placeholder = riskPlaceholder;
+
+    let teachPlaceholder;
+    if (state.learning.includes('expression')) {
+      teachPlaceholder = "התחילו ככה: 'הבינה עזרה לי להבין ש...'";
+    } else if (state.learning.includes('writing')) {
+      teachPlaceholder = 'אפשר גם להגיד את זה בקול ושההורה ירשום, במקום להקליד.';
+    } else {
+      teachPlaceholder = 'אם אתה יכול/ה להסביר את זה בלי להסתכל שוב — סימן שהבנת.';
+    }
+    document.getElementById('teach-back-text').placeholder = teachPlaceholder;
+  }
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    applyLearningAdaptations();
+    document.getElementById('engine-card').classList.add('visible');
+    document.getElementById('engine-card').scrollIntoView({behavior:'smooth', block:'start'});
+    renderQuestion();
+  });
+
+  // ---------- engine ----------
+  const dotsEl = document.getElementById('dots');
+  const qCounter = document.getElementById('q-counter');
+  const qTitle = document.getElementById('q-title');
+  const qSub = document.getElementById('q-sub');
+  const meterLabel = document.getElementById('meter-label');
+  const meterZones = document.querySelectorAll('.meter-zone');
+  const qTip = document.getElementById('q-tip');
+  const qAffirm = document.getElementById('q-affirm');
+  const riskBox = document.getElementById('risk-box');
+  const riskText = document.getElementById('risk-text');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+
+  function zoneClass(zone){
+    if (zone === 0) return 'zone-low';
+    if (zone === 1) return 'zone-mid';
+    return 'zone-high';
+  }
+
+  function renderDots(){
+    dotsEl.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      if (i === state.current) d.classList.add('current');
+      const ans = state.answers[q.id];
+      if (ans) d.classList.add(zoneClass(ans.zone));
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function renderQuestion(){
+    const q = QUESTIONS[state.current];
+    renderDots();
+    qCounter.textContent = `שאלה ${state.current + 1} מתוך ${QUESTIONS.length}`;
+    qTitle.textContent = q.title;
+    qSub.textContent = q.sub;
+    meterLabel.innerHTML = '&nbsp;';
+    meterZones.forEach(z => z.classList.remove('chosen'));
+    qTip.classList.remove('visible');
+    qAffirm.classList.remove('visible');
+    riskBox.classList.remove('visible');
+    prevBtn.style.visibility = state.current === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = state.current === QUESTIONS.length - 1 ? 'סיום' : 'המשך';
+
+    const existing = state.answers[q.id];
+    if (existing !== undefined) {
+      selectZone(existing.zone, false);
+      if (q.isRisk) riskText.value = existing.note || '';
+      nextBtn.disabled = false;
+    } else {
+      nextBtn.disabled = true;
+      if (q.isRisk) riskText.value = '';
+    }
+  }
+
+  function selectZone(zone, animate){
+    const q = QUESTIONS[state.current];
+    meterZones.forEach(z => z.classList.toggle('chosen', Number(z.dataset.zone) === zone));
+    meterLabel.textContent = ZONE_LABELS[zone];
+
+    const traitTip = q.tip && state.traits.map(t => q.tip[t]).filter(Boolean)[0];
+    if ((zone === 0 || zone === 1) && traitTip) {
+      qTip.textContent = traitTip;
+      qTip.classList.add('visible');
+    } else if (zone === 2) {
+      qAffirm.textContent = 'מעולה — ממשיכים.';
+      qAffirm.classList.add('visible');
+    }
+
+    if (q.isRisk) {
+      riskBox.classList.add('visible');
+    }
+
+    state.answers[q.id] = { zone, note: q.isRisk ? riskText.value : undefined };
+    nextBtn.disabled = false;
+    renderDots();
+  }
+
+  meterZones.forEach(z => {
+    z.addEventListener('click', () => selectZone(Number(z.dataset.zone), true));
+  });
+
+  riskText.addEventListener('input', () => {
+    const q = QUESTIONS[state.current];
+    if (state.answers[q.id]) state.answers[q.id].note = riskText.value;
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (state.current > 0) { state.current--; renderQuestion(); }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (state.current < QUESTIONS.length - 1) {
+      state.current++;
+      renderQuestion();
+    } else {
+      showSummary();
+    }
+  });
+
+  // ---------- summary ----------
+  const summaryEl = document.getElementById('summary');
+  const summaryDots = document.getElementById('summary-dots');
+  const summaryMsg = document.getElementById('summary-msg');
+
+  function showSummary(){
+    document.getElementById('engine-card').classList.remove('visible');
+    summaryEl.classList.add('visible');
+    summaryDots.innerHTML = '';
+    let lowCount = 0;
+    QUESTIONS.forEach(q => {
+      const ans = state.answers[q.id];
+      const d = document.createElement('div');
+      d.className = 'dot ' + (ans ? zoneClass(ans.zone) : '');
+      if (ans && ans.zone <= 1) lowCount++;
+      summaryDots.appendChild(d);
+    });
+    summaryMsg.textContent = lowCount === 0
+      ? 'בכל השאלות הרגשתם בטוחים — אפשר להמשיך עם התשובה.'
+      : `ב-${lowCount} שאלות הייתה פחות ודאות — כדאי לעבור עליהן שוב עם מבוגר לפני שממשיכים.`;
+    summaryEl.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    state.current = 0;
+    state.answers = {};
+    document.getElementById('teach-back-text').value = '';
+    summaryEl.classList.remove('visible');
+    document.getElementById('engine-card').classList.add('visible');
+    renderQuestion();
+    document.getElementById('engine-card').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
+</body>
+</html>

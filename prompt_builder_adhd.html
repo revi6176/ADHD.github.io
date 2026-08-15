@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרכיב הפרומפט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20302B;
+    --ink-soft:#4B5B55;
+    --paper:#F1F3EE;
+    --card:#FFFFFF;
+    --line:#DCE1D9;
+    --teal:#2F6F6B;
+    --teal-deep:#1E4B48;
+    --amber:#D98F33;
+    --amber-soft:#F4E3C6;
+    --rust:#B5533C;
+    --rust-soft:#F3E0DA;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Heebo', sans-serif;
+    line-height:1.6;
+    padding:32px 16px 64px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:13px;
+    font-weight:600;
+    color:var(--teal-deep);
+    letter-spacing:.04em;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Frank Ruhl Libre', serif;
+    font-weight:700;
+    font-size:clamp(28px,4vw,36px);
+    margin:0 0 10px;
+    color:var(--ink);
+  }
+  .lead{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    max-width:60ch;
+  }
+
+  /* ---------- Scaffold rungs (signature element) ---------- */
+  .rungs{
+    display:flex;
+    gap:8px;
+    margin:26px 0 34px;
+  }
+  .rung{
+    flex:1;
+    border-radius:999px;
+    height:8px;
+    background:var(--line);
+    position:relative;
+    transition:background .3s ease, opacity .5s ease;
+  }
+  .rung.active{background:var(--amber);}
+  .rung.done{background:var(--teal); opacity:.35;}
+  .rung-labels{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+  .rung-labels span{flex:1;text-align:center;}
+  .rung-labels span:first-child{text-align:right;}
+  .rung-labels span:last-child{text-align:left;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 22px 24px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-family:'Frank Ruhl Libre', serif;
+    font-size:19px;
+    font-weight:700;
+    margin:0 0 4px;
+  }
+  .card .hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 16px;
+  }
+
+  /* task type options */
+  .option-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  @media(max-width:520px){.option-grid{grid-template-columns:1fr;}}
+  .option{
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:13px 14px;
+    cursor:pointer;
+    font-size:14px;
+    color:var(--ink);
+    background:#fff;
+    transition:border-color .15s ease, background .15s ease;
+    user-select:none;
+  }
+  .option strong{display:block;font-size:14.5px;margin-bottom:2px;}
+  .option span.sub{color:var(--ink-soft);font-size:12.5px;}
+  .option:hover{border-color:var(--teal);}
+  .option.selected{
+    border-color:var(--teal);
+    background:#EAF3F2;
+  }
+
+  /* characteristic chips */
+  .chip-list{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{
+    position:relative;
+    border:1.5px solid var(--line);
+    background:#fff;
+    border-radius:999px;
+    padding:9px 16px 9px 14px;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:border-color .15s ease, background .15s ease;
+    user-select:none;
+  }
+  .chip:hover{border-color:var(--amber);}
+  .chip.selected{
+    border-color:var(--amber);
+    background:var(--amber-soft);
+  }
+  .chip .badge{
+    width:19px;height:19px;
+    border-radius:50%;
+    background:var(--amber);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  .chip.selected .badge{display:flex;}
+  .chip.priority .badge{background:var(--rust);}
+
+  /* fields */
+  .field-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;}
+  .field{flex:1;min-width:180px;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field input{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:inherit;
+    font-size:14px;
+    color:var(--ink);
+    background:#fff;
+  }
+  .field input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .field select{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:inherit;
+    font-size:14px;
+    color:var(--ink);
+    background:#fff;
+  }
+  .field select:focus{outline:2px solid var(--teal); outline-offset:1px;}
+
+  /* generate button */
+  .generate-btn{
+    display:block;
+    width:100%;
+    margin-top:22px;
+    background:var(--teal-deep);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:14px;
+    font-family:inherit;
+    font-size:15.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .generate-btn:hover{background:#163938;}
+  .generate-btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .uncertainty-toggle{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:12px;
+    font-size:13px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .uncertainty-toggle input{width:16px;height:16px;accent-color:var(--teal);}
+
+  /* output */
+  #output-section{display:none;}
+  .priority-note{
+    background:var(--rust-soft);
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:13px;
+    color:#7A3826;
+    margin-bottom:14px;
+  }
+  .prompt-box{
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:#FBFAF6;
+    padding:16px;
+    font-size:13.5px;
+    white-space:pre-wrap;
+    line-height:1.75;
+    max-height:400px;
+    overflow-y:auto;
+  }
+  .output-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+  }
+  .copy-btn{
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:9px 18px;
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .copy-btn:hover{background:var(--teal-deep);}
+  details{margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  summary{cursor:pointer;font-weight:600;color:var(--ink);}
+  .breakdown-list{margin:10px 0 0;padding-inline-start:18px;}
+  .breakdown-list li{margin-bottom:6px;}
+
+  .footnote{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:26px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">שלב 3 · ניסוח הפנייה</div>
+    <h1>מרכיב הפרומפט</h1>
+    <p class="lead">בחרו את סוג המשימה ואת המאפיינים שמשפיעים על הילד/ה כרגע — הכלי ירכיב פרומפט מוכן, כך שהבינה תנחה את הילד/ה צעד-צעד ולא תיתן תשובה מלאה בבת אחת.</p>
+  </header>
+
+  <div class="rungs" id="rungs">
+    <div class="rung" data-rung="1"></div>
+    <div class="rung" data-rung="2"></div>
+    <div class="rung" data-rung="3"></div>
+  </div>
+  <div class="rung-labels">
+    <span>סוג משימה</span>
+    <span>התאמה אישית</span>
+    <span>הפרומפט</span>
+  </div>
+
+  <!-- STEP 1: task type -->
+  <div class="card">
+    <h2>1. איזו משימה עומדת על הפרק?</h2>
+    <p class="hint">בחרו את הסוג הקרוב ביותר למשימה בפועל.</p>
+    <div class="option-grid" id="task-options">
+      <div class="option" data-task="multistep">
+        <strong>רב-שלבית מובנית</strong>
+        <span class="sub">תרגילים, שיעורי בית טכניים</span>
+      </div>
+      <div class="option" data-task="writing">
+        <strong>כתיבה / הבעה פתוחה</strong>
+        <span class="sub">חיבור, ניתוח</span>
+      </div>
+      <div class="option" data-task="comprehension">
+        <strong>הבנת חומר חדש</strong>
+        <span class="sub">למידת פרק, הכנה למבחן</span>
+      </div>
+      <div class="option" data-task="memorization">
+        <strong>שינון / תרגול</strong>
+        <span class="sub">מילים, נוסחאות</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: attention difficulties -->
+  <div class="card">
+    <h2>2. אילו קשיים מהפרעת הקשב באים לידי ביטוי כרגע?</h2>
+    <p class="hint">אפשר לבחור כמה קשיים. סדר הבחירה קובע עדיפות — קושי בוויסות רגשי תמיד יקבל קדימות, כי תסכול לא מטופל עוצר את כל התהליך.</p>
+    <div class="chip-list" id="trait-chips">
+      <div class="chip" data-trait="impulsivity"><span class="badge"></span>אימפולסיביות</div>
+      <div class="chip" data-trait="hyperactivity"><span class="badge"></span>היפראקטיביות</div>
+      <div class="chip" data-trait="working_memory"><span class="badge"></span>קושי בזיכרון עבודה</div>
+      <div class="chip" data-trait="flexibility"><span class="badge"></span>קושי בגמישות מחשבתית</div>
+      <div class="chip" data-trait="emotional_regulation"><span class="badge"></span>קושי בויסות רגשי / תסכול מהיר</div>
+      <div class="chip" data-trait="organization"><span class="badge"></span>קושי בסדר וארגון</div>
+      <div class="chip" data-trait="task_initiation"><span class="badge"></span>קושי בגיוס ללמידה</div>
+      <div class="chip" data-trait="time_regulation"><span class="badge"></span>קושי בעמידה בזמנים</div>
+      <div class="chip" data-trait="sustained_attention"><span class="badge"></span>קושי בשמירה על קשב לאורך זמן</div>
+    </div>
+  </div>
+
+  <!-- STEP 2b: general task details -->
+  <div class="card">
+    <h2>3. פרטי המשימה</h2>
+    <p class="hint">נתונים כלליים שלא קשורים לקשיי הקשב עצמם, אלא עוזרים לבינה להתאים את התוכן.</p>
+    <div class="field-row">
+      <div class="field">
+        <label for="age">גיל הילד/ה (לא חובה)</label>
+        <input type="number" id="age" min="5" max="18" placeholder="למשל: 9">
+      </div>
+      <div class="field">
+        <label for="topic">נושא ספציפי (לא חובה)</label>
+        <input type="text" id="topic" placeholder="למשל: שברים, תיאור דמות, מלחמת העולם השנייה">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="domain">תחום תוכן (לא חובה)</label>
+        <select id="domain">
+          <option value="">— לא נבחר —</option>
+          <option value="math">מתמטיקה</option>
+          <option value="language">עברית / הבעה בכתב</option>
+          <option value="foreign_language">אנגלית / שפה זרה</option>
+          <option value="science">מדעים</option>
+          <option value="content_subjects">מקצועות תוכן (היסטוריה, אזרחות, גיאוגרפיה)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: learning difficulties (independent axis) -->
+  <div class="card">
+    <h2>4. קשיי למידה נלווים (לא חובה)</h2>
+    <p class="hint">שונה מקשיי הקשב למעלה — אלה משפיעים על איך התוצר של הבינה בנוי (אורך משפטים, כמות כתיבה נדרשת), לא על הקצב שלו. אפשר לבחור כמה.</p>
+    <div class="chip-list" id="learning-chips">
+      <div class="chip" data-learning="reading">קושי בקריאה</div>
+      <div class="chip" data-learning="reading_comprehension">קושי בהבנת הנקרא</div>
+      <div class="chip" data-learning="writing">קושי בכתיבה</div>
+      <div class="chip" data-learning="expression">קושי בהבעה (בכתב / בעל פה)</div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn">בנה את הפרומפט</button>
+    <label class="uncertainty-toggle">
+      <input type="checkbox" id="uncertainty-check" checked>
+      <span>בקש מהבינה לסמן בעצמה מתי היא פחות בטוחה (מומלץ)</span>
+    </label>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="card" id="output-section">
+    <h2>5. הפרומפט המורכב</h2>
+    <div id="conflict-note"></div>
+    <div class="prompt-box" id="prompt-output"></div>
+    <div class="output-actions">
+      <button class="copy-btn" id="copy-btn">העתק פרומפט</button>
+    </div>
+    <details>
+      <summary>איך הורכב הפרומפט הזה?</summary>
+      <ul class="breakdown-list" id="breakdown-list"></ul>
+    </details>
+  </div>
+
+  <p class="footnote">הפרומפט הוא נקודת פתיחה — אפשר ומומלץ לערוך אותו יחד עם הילד/ה ככל שהוא/היא לוקח/ת יותר בעלות על התהליך.</p>
+
+</div>
+
+<script>
+(function(){
+  // ---------- data ----------
+  const TRAIT_LABELS = {
+    impulsivity: 'אימפולסיביות',
+    hyperactivity: 'היפראקטיביות',
+    working_memory: 'קושי בזיכרון עבודה',
+    flexibility: 'קושי בגמישות מחשבתית',
+    emotional_regulation: 'קושי בויסות רגשי / תסכול מהיר',
+    organization: 'קושי בסדר וארגון',
+    task_initiation: 'קושי בגיוס ללמידה',
+    time_regulation: 'קושי בעמידה בזמנים',
+    sustained_attention: 'קושי בשמירה על קשב לאורך זמן'
+  };
+
+  const TASK_LABELS = {
+    multistep: 'משימה רב-שלבית מובנית',
+    writing: 'כתיבה / הבעה פתוחה',
+    comprehension: 'הבנת חומר חדש',
+    memorization: 'שינון / תרגול'
+  };
+
+  // matrix[trait][task] = instruction sentence
+  const MATRIX = {
+    working_memory: {
+      multistep: 'פרק את המשימה לצעדים קטנים, ואחרי כל צעד סכם במשפט קצר איפה הגענו לפני שתמשיך לצעד הבא.',
+      writing: 'לפני שמתחילים לכתוב, בנה יחד עם הילד/ה שלד קצר (פתיחה–גוף–סיכום) וחזור אליו בקול בין חלק לחלק.',
+      comprehension: 'חלק את החומר ליחידות קטנות, ולפני כל יחידה חדשה הזכר בקצרה מה נלמד ביחידה הקודמת.',
+      memorization: 'לפני כל פריט חדש לשינון, קשר אותו במשפט אחד לפריט שהילד/ה כבר יודע/ת.'
+    },
+    time_regulation: {
+      multistep: "חלק את העבודה ליחידות של 3–5 דקות, וציין בתחילת כל יחידה 'זה שלב X מתוך Y'.",
+      writing: 'הצע מסגרת זמן לכל שלב כתיבה (למשל 5 דקות לסיעור מוחות, 10 דקות לטיוטה) וציין כשעוברים לשלב הבא.',
+      comprehension: 'קבע מראש כמה זמן מוקדש לכל תת-נושא, והזכר לילד/ה כשמתקרבים לסיום הזמן.',
+      memorization: 'העדף חזרות קצרות ותכופות (5–10 דקות) על פני מושב שינון ארוך אחד.'
+    },
+    impulsivity: {
+      multistep: 'לפני שאתה מקבל את התשובה הראשונה שהילד/ה נותן/ת, בקש ממנו/ה לנמק אותה במשפט אחד — גם אם היא נראית נכונה.',
+      writing: 'בקש מהילד/ה לכתוב טיוטה, להניח לה בצד לכמה דקות, ורק אז לחזור ולבדוק אותה.',
+      comprehension: 'עצור בין נושא לנושא ושאל שאלת בדיקת-הבנה קצרה לפני שממשיכים הלאה.',
+      memorization: 'שאל כל שאלה פעמיים בניסוח שונה במקום להסתפק בתשובה הראשונה.'
+    },
+    flexibility: {
+      multistep: "אם הילד/ה נתקע/ת פעמיים על אותה גישה, שאל אותו/ה קודם 'איזו דרך אחרת אפשר לנסות?' לפני שאתה מציע רמז חדש.",
+      writing: 'הצע לילד/ה 2–3 זוויות פתיחה שונות לבחירה, במקום כיוון אחד בלבד.',
+      comprehension: 'חבר את הרעיון החדש לדוגמה שונה מזו שהילד/ה כבר מכיר/ה, לא רק חזרה על אותה דוגמה.',
+      memorization: 'שנה את סדר או ניסוח פריטי השינון בין חזרה לחזרה כדי למנוע קיבעון.'
+    },
+    emotional_regulation: {
+      multistep: 'אם הילד/ה מביע/ה תסכול, הכר ברגש שלו/ה במשפט אחד ורק אז פרק את השלב הנוכחי לחתיכה קטנה יותר.',
+      writing: 'התחל מהנקודה שהכי מעניינת את הילד/ה בנושא, לא מהחלק הקשה ביותר.',
+      comprehension: "אם החומר מרגיש מורכב לילד/ה, אמור זאת בקול ('זה באמת מסובך') לפני שאתה מפרק אותו לחלקים.",
+      memorization: 'התחל מהפריטים שהילד/ה כבר יודע/ת כדי ליצור תחושת הצלחה מוקדמת, ורק אז הוסף פריטים חדשים.'
+    },
+    hyperactivity: {
+      multistep: 'שלב הפסקות תנועה קצרות (כחצי דקה) בין חלקי המשימה, ואל תצפה לישיבה רציפה לאורך כל הדרך.',
+      writing: 'אפשר לילד/ה לומר את הרעיונות בקול (או להכתיב) לפני שכותבים אותם, במקום לשבת ולחשוב בשקט.',
+      comprehension: 'שלב שאלות קצרות ואינטראקטיביות במקום הסבר רציף וארוך, כדי לשמור על מעורבות פעילה.',
+      memorization: 'שלב תנועה או פעולה בשינון (כמו לספור על האצבעות או לכתוב באוויר) במקום חזרה מילולית בלבד.'
+    },
+    organization: {
+      multistep: 'בתחילת המשימה, עזור לילד/ה לרשום או לומר בקול את כל השלבים הנדרשים, לפני שמתחילים לבצע אותם.',
+      writing: 'לפני הכתיבה, ארגנו יחד את הרעיונות ברשימה קצרה או בתרשים, ורק אחר כך עברו לכתיבה עצמה.',
+      comprehension: 'בתחילת כל יחידת לימוד, הצג בקצרה את סדר הנושאים שיעברו עליהם היום.',
+      memorization: 'קבץ את פריטי השינון לקטגוריות ברורות במקום רשימה אחת ארוכה ולא מסודרת.'
+    },
+    task_initiation: {
+      multistep: 'התחל מהצעד הכי קטן והכי קל במשימה, כדי לעזור לילד/ה להיכנס לעניינים לפני החלקים המאתגרים יותר.',
+      writing: 'עזור לילד/ה לכתוב משפט פתיחה אחד בלבד תחילה, בלי לחץ להמשיך מיד לשאר.',
+      comprehension: 'פתח בשאלה קצרה ומסקרנת שקשורה לנושא, לפני שנכנסים לתוכן עצמו.',
+      memorization: 'התחל מפריט אחד שהילד/ה כבר מכיר/ה, כדי ליצור תחושת התחלה קלה.'
+    },
+    time_regulation: {
+      multistep: "חלק את העבודה ליחידות של 3–5 דקות, וציין בתחילת כל יחידה 'זה שלב X מתוך Y'.",
+      writing: 'הצע מסגרת זמן לכל שלב כתיבה (למשל 5 דקות לסיעור מוחות, 10 דקות לטיוטה) וציין כשעוברים לשלב הבא.',
+      comprehension: 'קבע מראש כמה זמן מוקדש לכל תת-נושא, והזכר לילד/ה כשמתקרבים לסיום הזמן.',
+      memorization: 'העדף חזרות קצרות ותכופות (5–10 דקות) על פני מושב שינון ארוך אחד.'
+    },
+    sustained_attention: {
+      multistep: "בדוק מדי 2–3 שלבים שהילד/ה עדיין איתך, בשאלה קצרה כמו 'איפה אנחנו עכשיו?'.",
+      writing: "פרק את זמן הכתיבה למקטעים קצרים, ובין מקטע למקטע בדוק בקצרה מה נכתב עד כה.",
+      comprehension: 'עצור מדי פעם ובקש מהילד/ה לסכם במילה או שתיים את מה שהובן עד כה, כדי לוודא שהקשב לא נדד.',
+      memorization: 'הכניס הפסקות קצרות בין קבוצות פריטים לשינון, ובדוק לפני כל קבוצה חדשה שהילד/ה ממוקד/ת.'
+    }
+  };
+
+  const DOMAIN_LABELS = {
+    math: 'מתמטיקה',
+    language: 'עברית / הבעה בכתב',
+    foreign_language: 'אנגלית / שפה זרה',
+    science: 'מדעים',
+    content_subjects: 'מקצועות תוכן (היסטוריה, אזרחות, גיאוגרפיה)'
+  };
+
+  // domain affects WHAT the guiding question checks, not the scaffolding structure itself —
+  // so each domain contributes one additional line, independent of trait/task.
+  const DOMAIN_SNIPPETS = {
+    math: 'בתחום המתמטיקה: בקש מהילד/ה להסביר במילים שלו/ה איזו פעולה הוא/היא עומד/ת לבצע ולמה, לפני שמבצעים אותה בפועל.',
+    language: 'בתחום השפה: התמקד קודם ברעיון ובתוכן, ורק בסוף עברו יחד על דקדוק ואיות.',
+    foreign_language: 'בתחום השפה הזרה: עודד את הילד/ה לנחש משמעות ממילים מוכרות או מההקשר, לפני שאתה מספק תרגום ישיר.',
+    science: 'בתחום המדעים: בקש מהילד/ה לנסח השערה או ציפייה לפני שאתה מסביר את התופעה בפועל.',
+    content_subjects: 'במקצועות התוכן: עודד את הילד/ה לקשר את החומר החדש לאירוע או דוגמה שהוא/היא כבר מכיר/ה, לפני שמוסיפים פרטים חדשים.'
+  };
+
+  const LEARNING_LABELS = {
+    reading: 'קושי בקריאה',
+    reading_comprehension: 'קושי בהבנת הנקרא',
+    writing: 'קושי בכתיבה',
+    expression: 'קושי בהבעה (בכתב / בעל פה)'
+  };
+
+  // these affect HOW the AI's output itself is built (sentence length, amount of writing required),
+  // independent of task/trait/domain — so each contributes one standalone output-format instruction.
+  const LEARNING_SNIPPETS = {
+    reading: 'כתוב במשפטים קצרים ופשוטים, הימנע ממילים נדירות או ארוכות מדי, ואל תצטבר יותר מכמה שורות בלי הפסקה.',
+    reading_comprehension: 'אחרי כל רעיון או פסקה, סכם במשפט אחד קצר את הנקודה המרכזית, ובדוק בשאלה קצרה שהילד/ה הבין/ה לפני שממשיכים.',
+    writing: 'צמצם ככל האפשר את כמות הכתיבה הנדרשת מהילד/ה — העדף תשובות קצרות, בחירה מתוך אפשרויות, או השלמת מילה בודדת על פני ניסוח פתוח וארוך.',
+    expression: 'כשאתה מבקש מהילד/ה לנסח תשובה במילים שלו/ה, תן התחלה של משפט להשלמה במקום לבקש ניסוח פתוח מאפס.'
+  };
+
+  // conflict: time_regulation vs emotional_regulation -> combined softened instruction
+  const CONFLICT_COMBOS = {
+    'time_regulation|emotional_regulation': {
+      note: "'קושי בעמידה בזמנים' ו'קושי בויסות רגשי' מנוגדים במידה מסוימת (טיימר קשיח מול רגישות לתסכול), לכן שולבו לכדי הוראה אחת רכה יותר.",
+      replaceWith: 'תן מסגרת זמן רכה ליחידות עבודה (בערך 3–5 דקות), אך אם הילד/ה מביע/ה תסכול — עצור את מד הזמן, הכר ברגש שלו/ה קודם, ורק אחר כך המשך.'
+    }
+  };
+
+  const state = { task: null, traits: [], learning: [] }; // traits = ordered selection array
+
+  // ---------- DOM ----------
+  const taskOptions = document.querySelectorAll('.option');
+  const traitChips = document.querySelectorAll('.chip[data-trait]');
+  const learningChips = document.querySelectorAll('.chip[data-learning]');
+  const rungs = document.querySelectorAll('.rung');
+  const generateBtn = document.getElementById('generate-btn');
+  const outputSection = document.getElementById('output-section');
+  const promptOutput = document.getElementById('prompt-output');
+  const breakdownList = document.getElementById('breakdown-list');
+  const conflictNote = document.getElementById('conflict-note');
+  const copyBtn = document.getElementById('copy-btn');
+
+  taskOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      taskOptions.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.task = opt.dataset.task;
+      updateRungs();
+    });
+  });
+
+  traitChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const trait = chip.dataset.trait;
+      const idx = state.traits.indexOf(trait);
+      if (idx === -1) {
+        state.traits.push(trait);
+        chip.classList.add('selected');
+      } else {
+        state.traits.splice(idx, 1);
+        chip.classList.remove('selected');
+      }
+      renumberChips();
+      updateRungs();
+    });
+  });
+
+  learningChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const item = chip.dataset.learning;
+      const idx = state.learning.indexOf(item);
+      if (idx === -1) {
+        state.learning.push(item);
+        chip.classList.add('selected');
+      } else {
+        state.learning.splice(idx, 1);
+        chip.classList.remove('selected');
+      }
+    });
+  });
+
+  function renumberChips(){
+    traitChips.forEach(chip => {
+      const trait = chip.dataset.trait;
+      const idx = state.traits.indexOf(trait);
+      const badge = chip.querySelector('.badge');
+      chip.classList.remove('priority');
+      if (idx !== -1) {
+        badge.textContent = idx + 1;
+        if (trait === 'emotional_regulation') chip.classList.add('priority');
+      }
+    });
+  }
+
+  function updateRungs(){
+    rungs.forEach(r => r.classList.remove('active','done'));
+    if (state.task) rungs[0].classList.add('done');
+    if (state.traits.length) rungs[1].classList.add('done');
+    else if (state.task) rungs[1].classList.add('active');
+    if (!state.task) rungs[0].classList.add('active');
+  }
+  updateRungs();
+
+  function getPriorityOrder(){
+    // emotional_regulation always first, then selection order preserved for the rest
+    const rest = state.traits.filter(t => t !== 'emotional_regulation');
+    const hasEmotional = state.traits.includes('emotional_regulation');
+    return hasEmotional ? ['emotional_regulation', ...rest] : rest;
+  }
+
+  function composePrompt(){
+    const task = state.task || 'multistep';
+    const age = document.getElementById('age').value.trim();
+    const topic = document.getElementById('topic').value.trim();
+
+    const ageText = age ? `בן/בת ${age}` : '';
+    const topicText = topic ? topic : 'המשימה שהילד/ה עובד/ת עליה';
+
+    let baseLines = [
+      `אתה עוזר/ת לימודי לילד/ה ${ageText} שעובד/ת על ${topicText}.`.replace('  ', ' '),
+      'אל תיתן את התשובה או הפתרון המלא בשום שלב.',
+      'עבוד איתו/ה צעד-צעד: בכל פעימה שאל שאלה מנחה אחת או תן רמז קטן אחד, ועצור וחכה לתשובה שלו/ה לפני שתמשיך.',
+      'אם הוא/היא טועה — אל תתקן ישירות, שאל שאלה שתעזור לו/ה לגלות את הטעות בעצמו/ה.'
+    ];
+
+    const order = getPriorityOrder();
+    const breakdown = [];
+    let conflictMsg = '';
+    const usedInstructions = [];
+
+    // handle conflict combo
+    const hasTime = order.includes('time_regulation');
+    const hasEmotional = order.includes('emotional_regulation');
+    let skipTraits = new Set();
+
+    if (hasTime && hasEmotional) {
+      const combo = CONFLICT_COMBOS['time_regulation|emotional_regulation'];
+      usedInstructions.push(combo.replaceWith);
+      conflictMsg = combo.note;
+      skipTraits.add('time_regulation');
+      skipTraits.add('emotional_regulation');
+      breakdown.push(`שילוב מיוחד: ${TRAIT_LABELS.emotional_regulation} + ${TRAIT_LABELS.time_regulation} — הורכבה הוראה אחת משולבת (ראו הערה למעלה).`);
+    }
+
+    order.forEach((trait, i) => {
+      if (skipTraits.has(trait)) return;
+      const sentence = MATRIX[trait] && MATRIX[trait][task];
+      if (sentence) {
+        usedInstructions.push(sentence);
+        breakdown.push(`${TRAIT_LABELS[trait]} → ${sentence}`);
+      }
+    });
+
+    if (order.length === 0) {
+      breakdown.push('לא נבחרו מאפייני קשב ספציפיים — הפרומפט מבוסס על מבנה ההדרכה הצעד-אחר-צעד הכללי בלבד.');
+    }
+
+    const domain = document.getElementById('domain').value;
+    if (domain && DOMAIN_SNIPPETS[domain]) {
+      usedInstructions.push(DOMAIN_SNIPPETS[domain]);
+      breakdown.push(`תחום תוכן: ${DOMAIN_LABELS[domain]} → ${DOMAIN_SNIPPETS[domain]}`);
+    }
+
+    const wantsUncertainty = document.getElementById('uncertainty-check').checked;
+    if (wantsUncertainty) {
+      const line = 'כשאתה פחות בטוח בפרט מסוים (למשל תאריך, מספר, שם או עובדה ספציפית) - ציין זאת במפורש ואל תציג אותו כוודאי.';
+      usedInstructions.push(line);
+      breakdown.push(`הבינה כשותפה בבקרה → ${line}`);
+    }
+
+    state.learning.forEach(item => {
+      const line = LEARNING_SNIPPETS[item];
+      if (line) {
+        usedInstructions.push(line);
+        breakdown.push(`קשיי למידה נלווים - ${LEARNING_LABELS[item]} → ${line}`);
+      }
+    });
+
+    let full = baseLines.join(' ') + '\n\n' + 'בנוסף:\n';
+    usedInstructions.forEach((s, i) => {
+      full += `${i + 1}. ${s}\n`;
+    });
+
+    return { text: full.trim(), breakdown, conflictMsg };
+  }
+
+  generateBtn.addEventListener('click', () => {
+    if (!state.task) {
+      taskOptions[0].scrollIntoView({behavior:'smooth', block:'center'});
+      state.task = null;
+      alert('בחרו קודם סוג משימה למעלה.');
+      return;
+    }
+    const { text, breakdown, conflictMsg } = composePrompt();
+    promptOutput.textContent = text;
+    breakdownList.innerHTML = breakdown.map(b => `<li>${b}</li>`).join('');
+    conflictNote.innerHTML = conflictMsg ? `<div class="priority-note">${conflictMsg}</div>` : '';
+    outputSection.style.display = 'block';
+    rungs[2].classList.add('active');
+    outputSection.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(promptOutput.textContent).then(() => {
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'הועתק!';
+      setTimeout(() => { copyBtn.textContent = original; }, 1600);
+    });
+  });
+})();
+</script>
+</body>
+</html>
