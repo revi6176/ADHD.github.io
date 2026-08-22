@@ -193,6 +193,19 @@
     background:#fff;
   }
   .field select:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .field textarea{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:inherit;
+    font-size:14px;
+    color:var(--ink);
+    background:#fff;
+    resize:vertical;
+    margin-bottom:14px;
+  }
+  .field textarea:focus{outline:2px solid var(--teal); outline-offset:1px;}
 
   /* generate button */
   .generate-btn{
@@ -283,6 +296,36 @@
     <p class="lead">בחרו את סוג המשימה ואת המאפיינים שמשפיעים על הילד/ה כרגע — הכלי ירכיב פרומפט מוכן, כך שהבינה תנחה את הילד/ה צעד-צעד ולא תיתן תשובה מלאה בבת אחת.</p>
   </header>
 
+  <!-- STEP 0: child details -->
+  <div class="card">
+    <h2>1. פרטי הילד/ה</h2>
+    <p class="hint">עוזר לבינה להתאים את רמת השפה והתוכן - לא קשור לקשיי הקשב עצמם.</p>
+    <div class="field-row">
+      <div class="field">
+        <label for="age">גיל (לא חובה)</label>
+        <input type="number" id="age" min="5" max="18" placeholder="למשל: 9">
+      </div>
+      <div class="field">
+        <label for="grade">כיתה (לא חובה)</label>
+        <select id="grade">
+          <option value="">— לא נבחר —</option>
+          <option value="א'">א'</option>
+          <option value="ב'">ב'</option>
+          <option value="ג'">ג'</option>
+          <option value="ד'">ד'</option>
+          <option value="ה'">ה'</option>
+          <option value="ו'">ו'</option>
+          <option value="ז'">ז'</option>
+          <option value="ח'">ח'</option>
+          <option value="ט'">ט'</option>
+          <option value="י'">י'</option>
+          <option value="י\"א">י"א</option>
+          <option value="י\"ב">י"ב</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
   <div class="rungs" id="rungs">
     <div class="rung" data-rung="1"></div>
     <div class="rung" data-rung="2"></div>
@@ -296,60 +339,40 @@
 
   <!-- STEP 1: task type -->
   <div class="card">
-    <h2>1. איזו משימה עומדת על הפרק?</h2>
-    <p class="hint">בחרו את הסוג הקרוב ביותר למשימה בפועל.</p>
+    <h2>2. מטלה לימודית</h2>
+    <p class="hint">אפשר לבחור כמה מטלות יחד, אם הן רלוונטיות לאותה משימה.</p>
     <div class="option-grid" id="task-options">
-      <div class="option" data-task="multistep">
-        <strong>רב-שלבית מובנית</strong>
-        <span class="sub">תרגילים, שיעורי בית טכניים</span>
+      <div class="option" data-task="text_reading">
+        <strong>קריאת טקסט ומענה על שאלות</strong>
       </div>
-      <div class="option" data-task="writing">
-        <strong>כתיבה / הבעה פתוחה</strong>
-        <span class="sub">חיבור, ניתוח</span>
+      <div class="option" data-task="test_prep">
+        <strong>למידה למבחן</strong>
       </div>
-      <div class="option" data-task="comprehension">
-        <strong>הבנת חומר חדש</strong>
-        <span class="sub">למידת פרק, הכנה למבחן</span>
+      <div class="option" data-task="essay_writing">
+        <strong>כתיבת חיבור והבעה בכתב</strong>
       </div>
-      <div class="option" data-task="memorization">
-        <strong>שינון / תרגול</strong>
-        <span class="sub">מילים, נוסחאות</span>
+      <div class="option" data-task="dictation_prep">
+        <strong>הכנה להכתבה</strong>
       </div>
-    </div>
-  </div>
-
-  <!-- STEP 2: attention difficulties -->
-  <div class="card">
-    <h2>2. אילו קשיים מהפרעת הקשב באים לידי ביטוי כרגע?</h2>
-    <p class="hint">אפשר לבחור כמה קשיים. סדר הבחירה קובע עדיפות — קושי בוויסות רגשי תמיד יקבל קדימות, כי תסכול לא מטופל עוצר את כל התהליך.</p>
-    <div class="chip-list" id="trait-chips">
-      <div class="chip" data-trait="impulsivity"><span class="badge"></span>אימפולסיביות</div>
-      <div class="chip" data-trait="hyperactivity"><span class="badge"></span>היפראקטיביות</div>
-      <div class="chip" data-trait="working_memory"><span class="badge"></span>קושי בזיכרון עבודה</div>
-      <div class="chip" data-trait="flexibility"><span class="badge"></span>קושי בגמישות מחשבתית</div>
-      <div class="chip" data-trait="emotional_regulation"><span class="badge"></span>קושי בויסות רגשי / תסכול מהיר</div>
-      <div class="chip" data-trait="organization"><span class="badge"></span>קושי בסדר וארגון</div>
-      <div class="chip" data-trait="task_initiation"><span class="badge"></span>קושי בגיוס ללמידה</div>
-      <div class="chip" data-trait="time_regulation"><span class="badge"></span>קושי בעמידה בזמנים</div>
-      <div class="chip" data-trait="sustained_attention"><span class="badge"></span>קושי בשמירה על קשב לאורך זמן</div>
+      <div class="option" data-task="math_exercises">
+        <strong>תרגילים בחשבון</strong>
+      </div>
     </div>
   </div>
 
   <!-- STEP 2b: general task details -->
   <div class="card">
     <h2>3. פרטי המשימה</h2>
-    <p class="hint">נתונים כלליים שלא קשורים לקשיי הקשב עצמם, אלא עוזרים לבינה להתאים את התוכן.</p>
+    <p class="hint">נתונים כלליים נוספים שלא קשורים לקשיי הקשב עצמם, אלא עוזרים לבינה להתאים את התוכן.</p>
+    <div class="field">
+      <label for="assignment">מה המשימה שקיבל/ה הילד/ה מבית הספר?</label>
+      <textarea id="assignment" rows="3" placeholder="הדביקו כאן את הטקסט המדויק של המשימה או השאלה, בדיוק כמו שקיבלו אותה מבית הספר. אם אין לכם אותה מול העיניים כרגע - אפשר להשאיר ריק, והבינה תשאל את הילד/ה בעצמה בתחילת השיחה."></textarea>
+    </div>
     <div class="field-row">
-      <div class="field">
-        <label for="age">גיל הילד/ה (לא חובה)</label>
-        <input type="number" id="age" min="5" max="18" placeholder="למשל: 9">
-      </div>
       <div class="field">
         <label for="topic">נושא ספציפי (לא חובה)</label>
         <input type="text" id="topic" placeholder="למשל: שברים, תיאור דמות, מלחמת העולם השנייה">
       </div>
-    </div>
-    <div class="field-row">
       <div class="field">
         <label for="domain">תחום תוכן (לא חובה)</label>
         <select id="domain">
@@ -364,16 +387,90 @@
     </div>
   </div>
 
+  <!-- STEP 2: attention difficulties -->
+  <div class="card">
+    <h2>4. אילו קשיים מהפרעת הקשב באים לידי ביטוי כרגע?</h2>
+    <p class="hint">אפשר לבחור כמה קשיים. סדר הבחירה קובע עדיפות — קושי בוויסות רגשי תמיד יקבל קדימות, כי תסכול לא מטופל עוצר את כל התהליך.</p>
+    <div class="chip-list" id="trait-chips">
+      <div class="chip" data-trait="impulsivity"><span class="badge"></span>אימפולסיביות</div>
+      <div class="chip" data-trait="hyperactivity"><span class="badge"></span>היפראקטיביות</div>
+      <div class="chip" data-trait="working_memory"><span class="badge"></span>קושי בזיכרון עבודה</div>
+      <div class="chip" data-trait="flexibility"><span class="badge"></span>קושי בגמישות מחשבתית</div>
+      <div class="chip" data-trait="emotional_regulation"><span class="badge"></span>קושי בויסות רגשי / תסכול מהיר</div>
+      <div class="chip" data-trait="organization"><span class="badge"></span>קושי בסדר וארגון</div>
+      <div class="chip" data-trait="task_initiation"><span class="badge"></span>קושי בגיוס ללמידה</div>
+      <div class="chip" data-trait="time_regulation"><span class="badge"></span>קושי בעמידה בזמנים</div>
+      <div class="chip" data-trait="sustained_attention"><span class="badge"></span>קושי בשמירה על קשב לאורך זמן</div>
+    </div>
+  </div>
+
   <!-- STEP 3: learning difficulties (independent axis) -->
   <div class="card">
-    <h2>4. קשיי למידה נלווים (לא חובה)</h2>
+    <h2>5. קשיי למידה נלווים (לא חובה)</h2>
     <p class="hint">שונה מקשיי הקשב למעלה — אלה משפיעים על איך התוצר של הבינה בנוי (אורך משפטים, כמות כתיבה נדרשת), לא על הקצב שלו. אפשר לבחור כמה.</p>
     <div class="chip-list" id="learning-chips">
       <div class="chip" data-learning="reading">קושי בקריאה</div>
       <div class="chip" data-learning="reading_comprehension">קושי בהבנת הנקרא</div>
       <div class="chip" data-learning="writing">קושי בכתיבה</div>
-      <div class="chip" data-learning="expression">קושי בהבעה (בכתב / בעל פה)</div>
+      <div class="chip" data-learning="expression_written">קושי בהבעה בכתב</div>
+      <div class="chip" data-learning="expression_oral">קושי בהבעה בעל פה</div>
     </div>
+  </div>
+
+  <!-- STEP 3b: child's strengths (independent axis) -->
+  <div class="card">
+    <h2>6. חוזקות של הילד/ה (לא חובה)</h2>
+    <p class="hint">מה עוזר לילד/ה להצליח, לא רק מה מקשה עליו/ה. הבינה תישען על החוזקות האלה כדי לפצות על הקשיים שצוינו למעלה. אפשר לבחור כמה.</p>
+    <div class="chip-list" id="strength-chips">
+      <div class="chip" data-strength="visual">קריאת מידע חזותי / תרשימים</div>
+      <div class="chip" data-strength="positive_feedback">מגיב/ה טוב לעידוד חיובי</div>
+      <div class="chip" data-strength="examples">נעזר/ת בדוגמה</div>
+      <div class="chip" data-strength="short_tasks">מצליח/ה במשימות קצרות</div>
+      <div class="chip" data-strength="step_breakdown">מצליח/ה כשהמשימה מחולקת לשלבים</div>
+    </div>
+  </div>
+
+  <!-- STEP 3c: child's independent responsibility (free text, optional) -->
+  <div class="card">
+    <h2>7. אחריות הילד/ה (לא חובה)</h2>
+    <p class="hint">רשמו בחופשיות מה חשוב שיישאר אצל הילד/ה לבד ויתבצע ללא עזרה - גם אם הבינה יכולה לעזור בזה טכנית. זה מגן על העצמאות שכבר יש לילד/ה.</p>
+    <div class="field">
+      <label for="responsibility">מה צריך להישאר באחריות הילד/ה?</label>
+      <textarea id="responsibility" rows="3" placeholder="למשל: לכתוב את התשובה הסופית בעצמו, לבדוק איות לבד, להחליט על סדר התרגילים..."></textarea>
+    </div>
+  </div>
+
+  <!-- STEP 4: wellbeing check-in (real-time, independent axis) -->
+  <div class="card">
+    <h2>8. שלומות ורווחה</h2>
+    <p class="hint">איך הילד/ה מרגיש/ה ברגע הזה, כרגע - לא באופן כללי. זה יכול להשתנות בכל פעם שמשתמשים בכלי, וגם באמצע אותה משימה.</p>
+    <div class="option-grid" id="wellbeing-options">
+      <div class="option" data-wellbeing="ready">
+        <strong>פנוי/ה ללמידה</strong>
+        <span class="sub">ערני/ת ומוכן/ה להתחיל</span>
+      </div>
+      <div class="option" data-wellbeing="tired">
+        <strong>עייפות</strong>
+        <span class="sub">אנרגיה נמוכה כרגע</span>
+      </div>
+      <div class="option" data-wellbeing="distracted">
+        <strong>מוסחות</strong>
+        <span class="sub">קשה להתמקד ברגע זה</span>
+      </div>
+      <div class="option" data-wellbeing="frustrated">
+        <strong>תסכול</strong>
+        <span class="sub">כבר קצת קשה / מתוח/ה</span>
+      </div>
+      <div class="option" data-wellbeing="needs_break">
+        <strong>זקוק/ה להפסקה</strong>
+        <span class="sub">כדאי לעצור לרגע</span>
+      </div>
+    </div>
+    <div class="priority-note" id="break-note" style="display:none;"></div>
+    <label class="uncertainty-toggle">
+      <input type="checkbox" id="periodic-check" checked>
+      <span>בקש מהבינה לעצור כל כ-5 דקות ולבדוק את שלומות הילד/ה (מומלץ)</span>
+    </label>
 
     <button class="generate-btn" id="generate-btn">בנה את הפרומפט</button>
     <label class="uncertainty-toggle">
@@ -384,7 +481,7 @@
 
   <!-- OUTPUT -->
   <div class="card" id="output-section">
-    <h2>5. הפרומפט המורכב</h2>
+    <h2>9. הפרומפט המורכב</h2>
     <div id="conflict-note"></div>
     <div class="prompt-box" id="prompt-output"></div>
     <div class="output-actions">
@@ -416,73 +513,77 @@
   };
 
   const TASK_LABELS = {
-    multistep: 'משימה רב-שלבית מובנית',
-    writing: 'כתיבה / הבעה פתוחה',
-    comprehension: 'הבנת חומר חדש',
-    memorization: 'שינון / תרגול'
+    text_reading: 'קריאת טקסט ומענה על שאלות',
+    test_prep: 'למידה למבחן',
+    essay_writing: 'כתיבת חיבור והבעה בכתב',
+    dictation_prep: 'הכנה להכתבה',
+    math_exercises: 'תרגילים בחשבון'
   };
 
   // matrix[trait][task] = instruction sentence
   const MATRIX = {
     working_memory: {
-      multistep: 'פרק את המשימה לצעדים קטנים, ואחרי כל צעד סכם במשפט קצר איפה הגענו לפני שתמשיך לצעד הבא.',
-      writing: 'לפני שמתחילים לכתוב, בנה יחד עם הילד/ה שלד קצר (פתיחה–גוף–סיכום) וחזור אליו בקול בין חלק לחלק.',
-      comprehension: 'חלק את החומר ליחידות קטנות, ולפני כל יחידה חדשה הזכר בקצרה מה נלמד ביחידה הקודמת.',
-      memorization: 'לפני כל פריט חדש לשינון, קשר אותו במשפט אחד לפריט שהילד/ה כבר יודע/ת.'
+      text_reading: 'עצרו אחרי כל פסקה וסכמו יחד במשפט אחד מה קרה בה, לפני שממשיכים לפסקה הבאה.',
+      test_prep: 'חלקו את חומר המבחן לנושאי משנה קטנים, וסכמו בקצרה כל נושא לפני המעבר לבא.',
+      essay_writing: 'לפני שמתחילים לכתוב, בנה יחד עם הילד/ה שלד קצר (פתיחה–גוף–סיכום) וחזור אליו בקול בין חלק לחלק.',
+      dictation_prep: "תרגלו מילה-מילה, ואחרי כל מילה חזרו בקצרה על כלל הכתיב שלה (כמו 'שווא נע') לפני המילה הבאה.",
+      math_exercises: 'פרק את המשימה לצעדים קטנים, ואחרי כל צעד סכם במשפט קצר איפה הגענו לפני שתמשיך לצעד הבא.'
     },
     time_regulation: {
-      multistep: "חלק את העבודה ליחידות של 3–5 דקות, וציין בתחילת כל יחידה 'זה שלב X מתוך Y'.",
-      writing: 'הצע מסגרת זמן לכל שלב כתיבה (למשל 5 דקות לסיעור מוחות, 10 דקות לטיוטה) וציין כשעוברים לשלב הבא.',
-      comprehension: 'קבע מראש כמה זמן מוקדש לכל תת-נושא, והזכר לילד/ה כשמתקרבים לסיום הזמן.',
-      memorization: 'העדף חזרות קצרות ותכופות (5–10 דקות) על פני מושב שינון ארוך אחד.'
+      text_reading: 'קבעו מראש כמה זמן קוראים ברצף (למשל 5 דקות) לפני עצירה לבדיקת הבנה.',
+      test_prep: 'הקדישו זמן קבוע מראש לכל נושא בחזרה (למשל 10 דקות), עם תזכורת כשמתקרבים לסיום הזמן.',
+      essay_writing: 'הצע מסגרת זמן לכל שלב כתיבה (למשל 5 דקות לסיעור מוחות, 10 דקות לטיוטה) וציין כשעוברים לשלב הבא.',
+      dictation_prep: 'תרגלו קבוצות קטנות של 3–4 מילים בכל פעם, עם הפסקה קצרה בין קבוצה לקבוצה.',
+      math_exercises: "חלק את העבודה ליחידות של 3–5 דקות, וציין בתחילת כל יחידה 'זה שלב X מתוך Y'."
     },
     impulsivity: {
-      multistep: 'לפני שאתה מקבל את התשובה הראשונה שהילד/ה נותן/ת, בקש ממנו/ה לנמק אותה במשפט אחד — גם אם היא נראית נכונה.',
-      writing: 'בקש מהילד/ה לכתוב טיוטה, להניח לה בצד לכמה דקות, ורק אז לחזור ולבדוק אותה.',
-      comprehension: 'עצור בין נושא לנושא ושאל שאלת בדיקת-הבנה קצרה לפני שממשיכים הלאה.',
-      memorization: 'שאל כל שאלה פעמיים בניסוח שונה במקום להסתפק בתשובה הראשונה.'
+      text_reading: 'לפני שהילד/ה עונה על שאלה על הטקסט, בקש ממנו/ה למצוא ולהצביע על המשפט בטקסט שתומך בתשובה.',
+      test_prep: 'לפני שהילד/ה עונה על שאלת חזרה, בקש ממנו/ה לומר קודם מאיפה הוא/היא זוכר/ת את התשובה, ולא רק לענות מהר.',
+      essay_writing: 'בקש מהילד/ה לכתוב טיוטה, להניח לה בצד לכמה דקות, ורק אז לחזור ולבדוק אותה.',
+      dictation_prep: 'לפני שהילד/ה כותב מילה, בקש ממנו/ה לחזור עליה בקול פעם אחת לפני הכתיבה בפועל.',
+      math_exercises: 'לפני שאתה מקבל את התשובה הראשונה שהילד/ה נותן/ת, בקש ממנו/ה לנמק אותה במשפט אחד — גם אם היא נראית נכונה.'
     },
     flexibility: {
-      multistep: "אם הילד/ה נתקע/ת פעמיים על אותה גישה, שאל אותו/ה קודם 'איזו דרך אחרת אפשר לנסות?' לפני שאתה מציע רמז חדש.",
-      writing: 'הצע לילד/ה 2–3 זוויות פתיחה שונות לבחירה, במקום כיוון אחד בלבד.',
-      comprehension: 'חבר את הרעיון החדש לדוגמה שונה מזו שהילד/ה כבר מכיר/ה, לא רק חזרה על אותה דוגמה.',
-      memorization: 'שנה את סדר או ניסוח פריטי השינון בין חזרה לחזרה כדי למנוע קיבעון.'
+      text_reading: "אם הילד/ה מתקשה בקטע, הציעו לקרוא אותו שוב מזווית שונה (למשל 'מה היה קורה אם...') ולא רק לחזור על אותו הסבר.",
+      test_prep: 'אם הילד/ה נתקע/ת על אותה שאלה, שאלו אותה בניסוח אחר לגמרי, לא רק חזרה על אותה שאלה.',
+      essay_writing: 'הצע לילד/ה 2–3 זוויות פתיחה שונות לבחירה, במקום כיוון אחד בלבד.',
+      dictation_prep: 'אם אותה מילה חוזרת על עצמה בטעות, הציעו דרך זכירה שונה (חריזה, פירוק להברות) ולא רק חזרה נוספת.',
+      math_exercises: "אם הילד/ה נתקע/ת פעמיים על אותה גישה, שאל אותו/ה קודם 'איזו דרך אחרת אפשר לנסות?' לפני שאתה מציע רמז חדש."
     },
     emotional_regulation: {
-      multistep: 'אם הילד/ה מביע/ה תסכול, הכר ברגש שלו/ה במשפט אחד ורק אז פרק את השלב הנוכחי לחתיכה קטנה יותר.',
-      writing: 'התחל מהנקודה שהכי מעניינת את הילד/ה בנושא, לא מהחלק הקשה ביותר.',
-      comprehension: "אם החומר מרגיש מורכב לילד/ה, אמור זאת בקול ('זה באמת מסובך') לפני שאתה מפרק אותו לחלקים.",
-      memorization: 'התחל מהפריטים שהילד/ה כבר יודע/ת כדי ליצור תחושת הצלחה מוקדמת, ורק אז הוסף פריטים חדשים.'
+      text_reading: "אם הטקסט מרגיש ארוך או קשה, אמרו זאת בקול ('זה טקסט לא קצר') ופרקו אותו לקטעים קטנים יותר.",
+      test_prep: 'התחילו מחזרה על החומר שהילד/ה הכי בטוח/ה בו, לפני המעבר לנושאים המאתגרים יותר.',
+      essay_writing: 'התחל מהנקודה שהכי מעניינת את הילד/ה בנושא, לא מהחלק הקשה ביותר.',
+      dictation_prep: 'אם הילד/ה מתוסכל/ת ממילה קשה, פרקו אותה להברות קטנות והתחילו מהברה שהוא/היא כבר יודע/ת.',
+      math_exercises: 'אם הילד/ה מביע/ה תסכול, הכר ברגש שלו/ה במשפט אחד ורק אז פרק את השלב הנוכחי לחתיכה קטנה יותר.'
     },
     hyperactivity: {
-      multistep: 'שלב הפסקות תנועה קצרות (כחצי דקה) בין חלקי המשימה, ואל תצפה לישיבה רציפה לאורך כל הדרך.',
-      writing: 'אפשר לילד/ה לומר את הרעיונות בקול (או להכתיב) לפני שכותבים אותם, במקום לשבת ולחשוב בשקט.',
-      comprehension: 'שלב שאלות קצרות ואינטראקטיביות במקום הסבר רציף וארוך, כדי לשמור על מעורבות פעילה.',
-      memorization: 'שלב תנועה או פעולה בשינון (כמו לספור על האצבעות או לכתוב באוויר) במקום חזרה מילולית בלבד.'
+      text_reading: 'שלב שאלות קצרות ואינטראקטיביות תוך כדי הקריאה, במקום לתת לילד/ה לקרוא פסקאות ארוכות ברצף.',
+      test_prep: 'שלבו חזרה תוך כדי תנועה - למשל לשאול שאלות חזרה תוך הליכה בחדר, לא רק ישיבה מול המחברת.',
+      essay_writing: 'אפשר לילד/ה לומר את הרעיונות בקול (או להכתיב) לפני שכותבים אותם, במקום לשבת ולחשוב בשקט.',
+      dictation_prep: 'שלב תנועה בתרגול המילים (כמו לכתוב באוויר או לקפוץ על כל הברה) לפני שעוברים לכתיבה על הדף.',
+      math_exercises: 'שלב הפסקות תנועה קצרות (כחצי דקה) בין חלקי המשימה, ואל תצפה לישיבה רציפה לאורך כל הדרך.'
     },
     organization: {
-      multistep: 'בתחילת המשימה, עזור לילד/ה לרשום או לומר בקול את כל השלבים הנדרשים, לפני שמתחילים לבצע אותם.',
-      writing: 'לפני הכתיבה, ארגנו יחד את הרעיונות ברשימה קצרה או בתרשים, ורק אחר כך עברו לכתיבה עצמה.',
-      comprehension: 'בתחילת כל יחידת לימוד, הצג בקצרה את סדר הנושאים שיעברו עליהם היום.',
-      memorization: 'קבץ את פריטי השינון לקטגוריות ברורות במקום רשימה אחת ארוכה ולא מסודרת.'
+      text_reading: 'לפני הקריאה, הציגו בקצרה במה עוסק הטקסט ומה מבנהו (כמה פסקאות, איזה נושא בכל אחת).',
+      test_prep: 'בנו יחד רשימה של כל הנושאים שנבחנים עליהם, וסמנו אילו כבר חזרו עליהם ואילו נשארו.',
+      essay_writing: 'לפני הכתיבה, ארגנו יחד את הרעיונות ברשימה קצרה או בתרשים, ורק אחר כך עברו לכתיבה עצמה.',
+      dictation_prep: "קבצו את מילות ההכתבה לקבוצות לפי כלל כתיב משותף (למשל מילות 'שווא נע' יחד), במקום רשימה אקראית.",
+      math_exercises: 'בתחילת המשימה, עזור לילד/ה לרשום או לומר בקול את כל השלבים הנדרשים, לפני שמתחילים לבצע אותם.'
     },
     task_initiation: {
-      multistep: 'התחל מהצעד הכי קטן והכי קל במשימה, כדי לעזור לילד/ה להיכנס לעניינים לפני החלקים המאתגרים יותר.',
-      writing: 'עזור לילד/ה לכתוב משפט פתיחה אחד בלבד תחילה, בלי לחץ להמשיך מיד לשאר.',
-      comprehension: 'פתח בשאלה קצרה ומסקרנת שקשורה לנושא, לפני שנכנסים לתוכן עצמו.',
-      memorization: 'התחל מפריט אחד שהילד/ה כבר מכיר/ה, כדי ליצור תחושת התחלה קלה.'
-    },
-    time_regulation: {
-      multistep: "חלק את העבודה ליחידות של 3–5 דקות, וציין בתחילת כל יחידה 'זה שלב X מתוך Y'.",
-      writing: 'הצע מסגרת זמן לכל שלב כתיבה (למשל 5 דקות לסיעור מוחות, 10 דקות לטיוטה) וציין כשעוברים לשלב הבא.',
-      comprehension: 'קבע מראש כמה זמן מוקדש לכל תת-נושא, והזכר לילד/ה כשמתקרבים לסיום הזמן.',
-      memorization: 'העדף חזרות קצרות ותכופות (5–10 דקות) על פני מושב שינון ארוך אחד.'
+      text_reading: 'התחילו בלקרוא רק את הכותרת או הפסקה הראשונה, ולשאול מה הילד/ה חושב/ת שהטקסט יעסוק בו - לפני שממשיכים.',
+      test_prep: 'התחילו בשאלה קלה אחת שהילד/ה בטוח/ה בה, לפני המעבר לחומר שדורש יותר מאמץ.',
+      essay_writing: 'עזור לילד/ה לכתוב משפט פתיחה אחד בלבד תחילה, בלי לחץ להמשיך מיד לשאר.',
+      dictation_prep: 'התחילו מהמילה הקלה ביותר ברשימה, כדי לתת לילד/ה תחושת הצלחה מהירה לפני המילים הקשות.',
+      math_exercises: 'התחל מהצעד הכי קטן והכי קל במשימה, כדי לעזור לילד/ה להיכנס לעניינים לפני החלקים המאתגרים יותר.'
     },
     sustained_attention: {
-      multistep: "בדוק מדי 2–3 שלבים שהילד/ה עדיין איתך, בשאלה קצרה כמו 'איפה אנחנו עכשיו?'.",
-      writing: "פרק את זמן הכתיבה למקטעים קצרים, ובין מקטע למקטע בדוק בקצרה מה נכתב עד כה.",
-      comprehension: 'עצור מדי פעם ובקש מהילד/ה לסכם במילה או שתיים את מה שהובן עד כה, כדי לוודא שהקשב לא נדד.',
-      memorization: 'הכניס הפסקות קצרות בין קבוצות פריטים לשינון, ובדוק לפני כל קבוצה חדשה שהילד/ה ממוקד/ת.'
+      text_reading: 'עצרו כל פסקה-שתיים ובקשו מהילד/ה לסכם במילה אחת את מה שהובן עד כה.',
+      test_prep: 'אחרי כל נושא, עצרו ובדקו בקצרה שהילד/ה עדיין ממוקד/ת לפני המעבר הלאה.',
+      essay_writing: 'פרק את זמן הכתיבה למקטעים קצרים, ובין מקטע למקטע בדוק בקצרה מה נכתב עד כה.',
+      dictation_prep: 'בדקו מדי כמה מילים שהילד/ה עדיין מרוכז/ת, ותנו הפסקה קצרה לפני שממשיכים.',
+      math_exercises: "בדוק מדי 2–3 שלבים שהילד/ה עדיין איתך, בשאלה קצרה כמו 'איפה אנחנו עכשיו?'."
     }
   };
 
@@ -508,7 +609,8 @@
     reading: 'קושי בקריאה',
     reading_comprehension: 'קושי בהבנת הנקרא',
     writing: 'קושי בכתיבה',
-    expression: 'קושי בהבעה (בכתב / בעל פה)'
+    expression_written: 'קושי בהבעה בכתב',
+    expression_oral: 'קושי בהבעה בעל פה'
   };
 
   // these affect HOW the AI's output itself is built (sentence length, amount of writing required),
@@ -517,7 +619,54 @@
     reading: 'כתוב במשפטים קצרים ופשוטים, הימנע ממילים נדירות או ארוכות מדי, ואל תצטבר יותר מכמה שורות בלי הפסקה.',
     reading_comprehension: 'אחרי כל רעיון או פסקה, סכם במשפט אחד קצר את הנקודה המרכזית, ובדוק בשאלה קצרה שהילד/ה הבין/ה לפני שממשיכים.',
     writing: 'צמצם ככל האפשר את כמות הכתיבה הנדרשת מהילד/ה — העדף תשובות קצרות, בחירה מתוך אפשרויות, או השלמת מילה בודדת על פני ניסוח פתוח וארוך.',
-    expression: 'כשאתה מבקש מהילד/ה לנסח תשובה במילים שלו/ה, תן התחלה של משפט להשלמה במקום לבקש ניסוח פתוח מאפס.'
+    expression_written: 'כשאתה מבקש מהילד/ה לכתוב תשובה במילים שלו/ה, תן התחלה של משפט להשלמה במקום לבקש ניסוח פתוח מאפס.',
+    expression_oral: 'כשאתה מבקש מהילד/ה לענות בעל פה, תן לו/ה זמן מחשבה לפני שמצפים לתשובה, והעדף שאלות עם כמה אפשרויות בחירה על פני שאלות פתוחות לגמרי.'
+  };
+
+  const STRENGTH_LABELS = {
+    visual: 'קריאת מידע חזותי / תרשימים',
+    positive_feedback: 'מגיב/ה טוב לעידוד חיובי',
+    examples: 'נעזר/ת בדוגמה',
+    short_tasks: 'מצליח/ה במשימות קצרות',
+    step_breakdown: 'מצליח/ה כשהמשימה מחולקת לשלבים'
+  };
+
+  // these tell the AI what to LEAN ON, as counterweight to the difficulties above —
+  // independent axis, same pattern as domain/learning snippets.
+  const STRENGTH_SNIPPETS = {
+    visual: 'הילד/ה לומד/ת טוב מהצגה חזותית - כשרלוונטי, תאר רעיונות בעזרת תמונה מילולית ברורה, או הצע לילד/ה לצייר/לתרשם את הרעיון בעצמו/ה.',
+    positive_feedback: 'הילד/ה מגיב/ה טוב לעידוד חיובי - חזק כל צעד נכון או ניסיון רציני במשפט מעודד קצר, גם אם התוצאה עדיין לא מושלמת.',
+    examples: 'הילד/ה נעזר/ת בדוגמאות - לפני שמבקש/ת ממנו/ה לנסות בעצמו/ה, הראה דוגמה דומה (לא זהה) שממחישה את הרעיון.',
+    short_tasks: 'הילד/ה מצליח/ה במיוחד במשימות קצרות - חלק לחלקים קטנים ככל האפשר, גם אם זה אומר יותר פעימות קצרות במקום פחות פעימות ארוכות.',
+    step_breakdown: 'הילד/ה מצליח/ה כשהמשימה מחולקת לשלבים ברורים - הצג בקצרה את רשימת השלבים הצפויים בתחילת המשימה, לפני שמתחילים לבצע אותם.'
+  };
+
+  // fixed, always-on closing section — not configurable, appended to every generated prompt
+  const CALIBRATION_LINE = 'חשוב: התאם את רמת הסיוע הכוללת לשילוב של כל המידע שנאסף למעלה - הן הקשיים והן החוזקות. הישען על החוזקות כדי לפצות במקומות הקשים, ואל תתייחס לכל היבט בנפרד מהאחרים.';
+
+  const CONTROL_SECTION = `בקרה:
+א) בקרה על התוכן:
+- אל תציג מידע כאמת ללא בדיקה כאשר קיימת אי-ודאות.
+- עודד בדיקה של מידע חשוב מול מקור מתאים כאשר הדבר רלוונטי.
+- ודא שהסיוע מתאים למטלה ולמטרת הלמידה.
+ב) בקרה על הלמידה:
+- לאחר מתן הסיוע, בדוק בעזרת שאלות מתאימות האם הילד/ה הבין/ה את הרעיון או התהליך.`;
+
+  const WELLBEING_LABELS = {
+    ready: 'פנוי/ה ללמידה',
+    tired: 'עייפות',
+    distracted: 'מוסחות',
+    frustrated: 'תסכול',
+    needs_break: 'זקוק/ה להפסקה'
+  };
+
+  // real-time state, independent of the stable attention-difficulty matrix — governs
+  // pacing of THIS session, so it's surfaced early in the final prompt rather than in the numbered list.
+  const WELLBEING_SNIPPETS = {
+    tired: 'שימו לב: הילד/ה עייף/ה כרגע. קצר את מספר החילופים בכל פעימה, והעדיפו לסיים בהצלחה קטנה על פני להאריך את המשימה.',
+    distracted: 'שימו לב: הילד/ה מוסח/ת כרגע. התחל בשאלה קצרה שמחזירה את תשומת הלב לנושא, ושמור על משפטים קצרים במיוחד לאורך כל השיחה.',
+    frustrated: 'שימו לב: הילד/ה מרגיש/ה מתוסכל/ת כרגע. התחל בהכרה ברגש במשפט אחד, ובחר בצעד הכי קטן והכי קל להתחיל בו.',
+    needs_break: 'שימו לב: הילד/ה זקוק/ה להפסקה. אם ממשיכים כרגע בכל זאת, שמרו על קטע קצר מאוד (2-3 דקות) ואז המליצו בבירור על הפסקה.'
   };
 
   // conflict: time_regulation vs emotional_regulation -> combined softened instruction
@@ -528,12 +677,15 @@
     }
   };
 
-  const state = { task: null, traits: [], learning: [] }; // traits = ordered selection array
+  const state = { tasks: [], traits: [], learning: [], strengths: [], wellbeing: null }; // traits = ordered selection array
 
   // ---------- DOM ----------
-  const taskOptions = document.querySelectorAll('.option');
+  const taskOptions = document.querySelectorAll('#task-options .option');
+  const wellbeingOptions = document.querySelectorAll('#wellbeing-options .option');
+  const breakNote = document.getElementById('break-note');
   const traitChips = document.querySelectorAll('.chip[data-trait]');
   const learningChips = document.querySelectorAll('.chip[data-learning]');
+  const strengthChips = document.querySelectorAll('.chip[data-strength]');
   const rungs = document.querySelectorAll('.rung');
   const generateBtn = document.getElementById('generate-btn');
   const outputSection = document.getElementById('output-section');
@@ -544,10 +696,30 @@
 
   taskOptions.forEach(opt => {
     opt.addEventListener('click', () => {
-      taskOptions.forEach(o => o.classList.remove('selected'));
-      opt.classList.add('selected');
-      state.task = opt.dataset.task;
+      const task = opt.dataset.task;
+      const idx = state.tasks.indexOf(task);
+      if (idx === -1) {
+        state.tasks.push(task);
+        opt.classList.add('selected');
+      } else {
+        state.tasks.splice(idx, 1);
+        opt.classList.remove('selected');
+      }
       updateRungs();
+    });
+  });
+
+  wellbeingOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      wellbeingOptions.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.wellbeing = opt.dataset.wellbeing;
+      if (state.wellbeing === 'needs_break') {
+        breakNote.textContent = 'מומלץ לעצור להפסקה לפני שממשיכים. אפשר תמיד לחזור לכלי אחרי ההפסקה — הכלי כאן ימתין.';
+        breakNote.style.display = 'block';
+      } else {
+        breakNote.style.display = 'none';
+      }
     });
   });
 
@@ -581,6 +753,20 @@
     });
   });
 
+  strengthChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const item = chip.dataset.strength;
+      const idx = state.strengths.indexOf(item);
+      if (idx === -1) {
+        state.strengths.push(item);
+        chip.classList.add('selected');
+      } else {
+        state.strengths.splice(idx, 1);
+        chip.classList.remove('selected');
+      }
+    });
+  });
+
   function renumberChips(){
     traitChips.forEach(chip => {
       const trait = chip.dataset.trait;
@@ -596,10 +782,10 @@
 
   function updateRungs(){
     rungs.forEach(r => r.classList.remove('active','done'));
-    if (state.task) rungs[0].classList.add('done');
+    if (state.tasks.length) rungs[0].classList.add('done');
     if (state.traits.length) rungs[1].classList.add('done');
-    else if (state.task) rungs[1].classList.add('active');
-    if (!state.task) rungs[0].classList.add('active');
+    else if (state.tasks.length) rungs[1].classList.add('active');
+    if (!state.tasks.length) rungs[0].classList.add('active');
   }
   updateRungs();
 
@@ -610,87 +796,170 @@
     return hasEmotional ? ['emotional_regulation', ...rest] : rest;
   }
 
+  function buildTraitBlock(taskKey){
+    const order = getPriorityOrder();
+    const lines = [];
+    const breakdownLines = [];
+    let conflictMsg = '';
+    const hasTime = order.includes('time_regulation');
+    const hasEmotional = order.includes('emotional_regulation');
+    const skipTraits = new Set();
+
+    if (hasTime && hasEmotional) {
+      const combo = CONFLICT_COMBOS['time_regulation|emotional_regulation'];
+      lines.push(combo.replaceWith);
+      conflictMsg = combo.note;
+      skipTraits.add('time_regulation');
+      skipTraits.add('emotional_regulation');
+      breakdownLines.push(`שילוב מיוחד: ${TRAIT_LABELS.emotional_regulation} + ${TRAIT_LABELS.time_regulation} — הורכבה הוראה אחת משולבת (ראו הערה למעלה).`);
+    }
+
+    order.forEach(trait => {
+      if (skipTraits.has(trait)) return;
+      const sentence = MATRIX[trait] && MATRIX[trait][taskKey];
+      if (sentence) {
+        lines.push(sentence);
+        breakdownLines.push(`${TRAIT_LABELS[trait]} → ${sentence}`);
+      }
+    });
+
+    if (order.length === 0) {
+      breakdownLines.push('לא נבחרו מאפייני קשב ספציפיים — ההנחיה מבוססת על מבנה ההדרכה הצעד-אחר-צעד הכללי בלבד.');
+    }
+
+    return { lines, breakdownLines, conflictMsg };
+  }
+
   function composePrompt(){
-    const task = state.task || 'multistep';
+    const tasks = state.tasks.length ? state.tasks : ['math_exercises'];
     const age = document.getElementById('age').value.trim();
+    const grade = document.getElementById('grade').value;
     const topic = document.getElementById('topic').value.trim();
+    const assignment = document.getElementById('assignment').value.trim();
+    const responsibility = document.getElementById('responsibility').value.trim();
 
     const ageText = age ? `בן/בת ${age}` : '';
+    const gradeText = grade ? `בכיתה ${grade}` : '';
+    const childDetails = [ageText, gradeText].filter(Boolean).join(', ');
     const topicText = topic ? topic : 'המשימה שהילד/ה עובד/ת עליה';
 
     let baseLines = [
-      `אתה עוזר/ת לימודי לילד/ה ${ageText} שעובד/ת על ${topicText}.`.replace('  ', ' '),
+      `אתה עוזר/ת לימודי לילד/ה${childDetails ? ' ' + childDetails : ''} שעובד/ת על ${topicText}.`,
       'אל תיתן את התשובה או הפתרון המלא בשום שלב.',
       'עבוד איתו/ה צעד-צעד: בכל פעימה שאל שאלה מנחה אחת או תן רמז קטן אחד, ועצור וחכה לתשובה שלו/ה לפני שתמשיך.',
       'אם הוא/היא טועה — אל תתקן ישירות, שאל שאלה שתעזור לו/ה לגלות את הטעות בעצמו/ה.'
     ];
 
-    const order = getPriorityOrder();
     const breakdown = [];
     let conflictMsg = '';
-    const usedInstructions = [];
 
-    // handle conflict combo
-    const hasTime = order.includes('time_regulation');
-    const hasEmotional = order.includes('emotional_regulation');
-    let skipTraits = new Set();
-
-    if (hasTime && hasEmotional) {
-      const combo = CONFLICT_COMBOS['time_regulation|emotional_regulation'];
-      usedInstructions.push(combo.replaceWith);
-      conflictMsg = combo.note;
-      skipTraits.add('time_regulation');
-      skipTraits.add('emotional_regulation');
-      breakdown.push(`שילוב מיוחד: ${TRAIT_LABELS.emotional_regulation} + ${TRAIT_LABELS.time_regulation} — הורכבה הוראה אחת משולבת (ראו הערה למעלה).`);
+    let assignmentLine = '';
+    if (assignment) {
+      assignmentLine = `זו המשימה המדויקת שהילד/ה קיבל/ה מבית הספר: "${assignment}". התייחס אליה ישירות לאורך כל השיחה, ואל תמציא משימה אחרת במקומה.`;
+      breakdown.push(`המשימה מבית הספר → הוזנה במלואה ותשולב כלשונה.`);
+    } else {
+      assignmentLine = 'לפני שמתחילים, שאל את הילד/ה מה בדיוק המשימה או השאלה שקיבל/ה מבית הספר (למשל שיבקש/תבקש ממנו/ה להקריא או להדביק אותה), ואל תמשיך עד שיש לך את הניסוח המדויק שלה.';
+      breakdown.push(`המשימה מבית הספר → לא הוזנה, לכן הבינה תתבקש לשאול את הילד/ה בעצמה בתחילת השיחה.`);
     }
 
-    order.forEach((trait, i) => {
-      if (skipTraits.has(trait)) return;
-      const sentence = MATRIX[trait] && MATRIX[trait][task];
-      if (sentence) {
-        usedInstructions.push(sentence);
-        breakdown.push(`${TRAIT_LABELS[trait]} → ${sentence}`);
-      }
-    });
-
-    if (order.length === 0) {
-      breakdown.push('לא נבחרו מאפייני קשב ספציפיים — הפרומפט מבוסס על מבנה ההדרכה הצעד-אחר-צעד הכללי בלבד.');
+    let responsibilityLine = '';
+    if (responsibility) {
+      responsibilityLine = `הדברים הבאים צריכים להישאר באחריות הילד/ה, ולהתבצע ללא עזרה: "${responsibility}". גם אם הילד/ה מבקש/ת עזרה בהם, עודד אותו/ה לנסות קודם בעצמו/ה, ואל תבצע אותם במקומו/ה.`;
+      breakdown.push(`אחריות הילד/ה → ${responsibilityLine}`);
     }
 
+    let wellbeingLine = '';
+    if (state.wellbeing && WELLBEING_SNIPPETS[state.wellbeing]) {
+      wellbeingLine = WELLBEING_SNIPPETS[state.wellbeing];
+      breakdown.push(`שלומות ורווחה - ${WELLBEING_LABELS[state.wellbeing]} → ${wellbeingLine}`);
+    } else if (state.wellbeing === 'ready') {
+      breakdown.push(`שלומות ורווחה - ${WELLBEING_LABELS.ready} → אין צורך בהתאמה מיוחדת, אפשר להמשיך כרגיל.`);
+    }
+
+    const wantsPeriodicCheck = document.getElementById('periodic-check').checked;
+    if (wantsPeriodicCheck) {
+      const line = 'כל כ-5 דקות, עצור לרגע ושאל את הילד/ה שאלה קצרה על איך הוא/היא מרגיש/ה (למשל: "איך אתה מרגיש? רוצה להמשיך או לקחת הפסקה קטנה?"), לפני שממשיכים הלאה.';
+      wellbeingLine = wellbeingLine ? wellbeingLine + ' ' + line : line;
+      breakdown.push(`בדיקת שלומות תקופתית → ${line}`);
+    }
+
+    // global (task-independent) instructions
+    const globalInstructions = [];
     const domain = document.getElementById('domain').value;
     if (domain && DOMAIN_SNIPPETS[domain]) {
-      usedInstructions.push(DOMAIN_SNIPPETS[domain]);
+      globalInstructions.push(DOMAIN_SNIPPETS[domain]);
       breakdown.push(`תחום תוכן: ${DOMAIN_LABELS[domain]} → ${DOMAIN_SNIPPETS[domain]}`);
     }
-
     const wantsUncertainty = document.getElementById('uncertainty-check').checked;
     if (wantsUncertainty) {
       const line = 'כשאתה פחות בטוח בפרט מסוים (למשל תאריך, מספר, שם או עובדה ספציפית) - ציין זאת במפורש ואל תציג אותו כוודאי.';
-      usedInstructions.push(line);
+      globalInstructions.push(line);
       breakdown.push(`הבינה כשותפה בבקרה → ${line}`);
     }
-
     state.learning.forEach(item => {
       const line = LEARNING_SNIPPETS[item];
       if (line) {
-        usedInstructions.push(line);
+        globalInstructions.push(line);
         breakdown.push(`קשיי למידה נלווים - ${LEARNING_LABELS[item]} → ${line}`);
       }
     });
-
-    let full = baseLines.join(' ') + '\n\n' + 'בנוסף:\n';
-    usedInstructions.forEach((s, i) => {
-      full += `${i + 1}. ${s}\n`;
+    state.strengths.forEach(item => {
+      const line = STRENGTH_SNIPPETS[item];
+      if (line) {
+        globalInstructions.push(line);
+        breakdown.push(`חוזקה - ${STRENGTH_LABELS[item]} → ${line}`);
+      }
     });
+
+    let taskSection = '';
+
+    if (tasks.length === 1) {
+      const { lines, breakdownLines, conflictMsg: cm } = buildTraitBlock(tasks[0]);
+      conflictMsg = cm;
+      breakdown.push(...breakdownLines);
+      const allLines = [...lines, ...globalInstructions];
+      taskSection = 'בנוסף:\n';
+      allLines.forEach((s, i) => { taskSection += `${i + 1}. ${s}\n`; });
+    } else {
+      tasks.forEach(t => {
+        const { lines, breakdownLines, conflictMsg: cm } = buildTraitBlock(t);
+        if (cm) conflictMsg = conflictMsg ? conflictMsg + ' ' + cm : cm;
+        breakdown.push(`— ${TASK_LABELS[t]} —`);
+        breakdown.push(...breakdownLines);
+        taskSection += `לגבי ${TASK_LABELS[t]}:\n`;
+        lines.forEach((s, i) => { taskSection += `${i + 1}. ${s}\n`; });
+        taskSection += '\n';
+      });
+      if (globalInstructions.length) {
+        taskSection += 'בנוסף, לכל המטלות:\n';
+        globalInstructions.forEach((s, i) => { taskSection += `${i + 1}. ${s}\n`; });
+      }
+    }
+
+    let full = baseLines.join(' ');
+    if (assignmentLine) {
+      full += '\n\n' + assignmentLine;
+    }
+    if (responsibilityLine) {
+      full += '\n\n' + responsibilityLine;
+    }
+    if (wellbeingLine) {
+      full += '\n\n' + wellbeingLine;
+    }
+    full += '\n\n' + taskSection;
+
+    full += '\n\n' + CALIBRATION_LINE;
+    full += '\n' + CONTROL_SECTION;
+    breakdown.push('כיול רמת הסיוע → הבינה תתבקש לשלב את כל הקשיים והחוזקות יחד, לא להתייחס לכל אחד בנפרד.');
+    breakdown.push('בקרה על התוכן ועל הלמידה → נוספה כשלב קבוע בכל פרומפט (ראו את הטקסט המלא בתוצאה).');
 
     return { text: full.trim(), breakdown, conflictMsg };
   }
 
   generateBtn.addEventListener('click', () => {
-    if (!state.task) {
+    if (!state.tasks.length) {
       taskOptions[0].scrollIntoView({behavior:'smooth', block:'center'});
-      state.task = null;
-      alert('בחרו קודם סוג משימה למעלה.');
+      alert('בחרו קודם לפחות מטלה לימודית אחת למעלה.');
       return;
     }
     const { text, breakdown, conflictMsg } = composePrompt();

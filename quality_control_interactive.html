@@ -86,34 +86,29 @@
   }
   .q-sub{text-align:center;font-size:13px;color:var(--ink-soft);margin-bottom:24px;}
 
-  .meter-label{
-    text-align:center;
-    font-size:13px;
-    color:var(--ink-soft);
-    margin-bottom:10px;
-    min-height:18px;
-  }
-  .meter-track{
+  .yesno-row{
     display:flex;
-    gap:4px;
-    height:34px;
-    border-radius:999px;
-    overflow:hidden;
-    margin-bottom:10px;
+    gap:14px;
+    margin-bottom:6px;
   }
-  .meter-zone{
+  .yesno-btn{
     flex:1;
+    border:2px solid var(--line);
+    background:#fff;
+    border-radius:12px;
+    padding:16px;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
     cursor:pointer;
-    background:var(--line);
-    transition:opacity .15s ease, transform .15s ease;
-    opacity:.5;
+    color:var(--ink);
+    transition:border-color .15s ease, background .15s ease, opacity .15s ease;
   }
-  .meter-zone.z0{background:var(--rust);}
-  .meter-zone.z1{background:var(--amber);}
-  .meter-zone.z2{background:var(--teal);}
-  .meter-zone.chosen{opacity:1; transform:scaleY(1.12);}
-  .meter-labels-row{display:flex;justify-content:space-between;text-align:center;font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;}
-  .meter-labels-row span{flex:1;}
+  .yesno-btn.yes:hover{border-color:var(--teal);}
+  .yesno-btn.no:hover{border-color:var(--rust);}
+  .yesno-btn.chosen.yes{border-color:var(--teal); background:#EAF3F2;}
+  .yesno-btn.chosen.no{border-color:var(--rust); background:var(--rust-soft);}
+  .yesno-btn:not(.chosen).dim{opacity:.45;}
 
   .reveal{
     display:none;
@@ -123,12 +118,54 @@
     margin-top:6px;
   }
   .reveal.visible{display:block;}
-  .reveal.tip{background:var(--rust-soft); color:#7A3826;}
-  .reveal.affirm{background:#EAF3F2; color:var(--teal-deep);}
+  .reveal.tip{background:var(--amber-soft); color:#6B4A17;}
+  .reveal.result{margin-top:14px;}
+  .reveal.result.yes{background:#EAF3F2; color:var(--teal-deep);}
+  .reveal.result.no{background:var(--rust-soft); color:#7A3826;}
   .reveal textarea{
     width:100%;margin-top:8px;
     border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;
     font-family:inherit;font-size:13.5px;resize:vertical;min-height:50px;
+  }
+
+  .fidelity-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .fidelity-list li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#F3FAF9;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:11px 14px;
+    font-size:13.5px;
+  }
+  .fidelity-list li::before{
+    content:'✓';
+    flex-shrink:0;
+    width:20px;height:20px;
+    border-radius:6px;
+    background:var(--teal);
+    color:#fff;
+    font-size:12px;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+  }
+  .fidelity-list li.fidelity-empty{
+    background:transparent;
+    border-style:dashed;
+    color:var(--ink-soft);
+  }
+  .fidelity-list li.fidelity-empty::before{
+    content:'?';
+    background:var(--line);
+    color:var(--ink-soft);
   }
 
   .nav-row{display:flex;gap:10px;margin-top:22px;}
@@ -174,26 +211,14 @@
 
   <header>
     <div class="eyebrow">שלב 6 · בקרת איכות</div>
-    <h1>בואו נבדוק, שאלה בכל פעם</h1>
-    <p class="lead">לפני שממשיכים עם התשובה של הבינה — עוברים על ארבע שאלות, אחת בכל פעם. בכל שאלה מנחשים קודם כמה בטוחים, ואז מחליטים אם צריך לבדוק שוב.</p>
+    <h1>בואו נבדוק</h1>
+    <p class="lead">שני שלבי בדיקה נפרדים: קודם הכוונה בשבילכם - מה חשוב לוודא בשיחה שהתקיימה בפועל עם הבינה. ואז, אם רוצים, בדיקה שהילד/ה עושה בעצמו/ה, שאלה בכל פעם.</p>
   </header>
 
-  <!-- SETUP: level -->
+  <!-- SETUP: traits (recall from the prompt tool) -->
   <div class="card">
-    <h2>מי מוביל את הבדיקה הפעם?</h2>
-    <p class="hint">בהתאם לרמת האחריות שהילד/ה נמצא/ת בה כרגע.</p>
-    <div class="level-grid" id="level-options">
-      <div class="level-option" data-level="1"><strong>1 · הורה מוביל</strong><span>אני מדגימ/ה בקול</span></div>
-      <div class="level-option" data-level="2"><strong>2 · יחד</strong><span>שואל/ת, הילד/ה עונה</span></div>
-      <div class="level-option" data-level="3"><strong>3 · רשת ביטחון</strong><span>הילד/ה מוביל/ה, אני בודק/ת</span></div>
-      <div class="level-option" data-level="4"><strong>4 · עצמאות</strong><span>הילד/ה לבד</span></div>
-    </div>
-  </div>
-
-  <!-- SETUP: traits -->
-  <div class="card">
-    <h2>אילו קשיים מהפרעת הקשב באים לידי ביטוי כרגע?</h2>
-    <p class="hint">לא חובה לבחור. הבחירה מתאימה את הטיפים שיופיעו לאורך הבדיקה למאפיינים הספציפיים של הילד/ה.</p>
+    <h2>אילו קשיי קשב ציינתם בכלי הפרומפט?</h2>
+    <p class="hint">בחרו כאן את אותם הדברים שסימנתם שם - זה יוצר עבורכם רשימת בדיקה מותאמת למה שביקשתם מהבינה.</p>
     <div class="chip-list" id="trait-chips">
       <div class="chip" data-trait="impulsivity">אימפולסיביות</div>
       <div class="chip" data-trait="hyperactivity">היפראקטיביות</div>
@@ -207,15 +232,50 @@
     </div>
   </div>
 
-  <!-- SETUP: learning difficulties (independent axis, affects the tool itself) -->
+  <!-- SETUP: learning difficulties (recall from the prompt tool) -->
   <div class="card">
-    <h2>קשיי למידה נלווים (לא חובה)</h2>
-    <p class="hint">שונה מקשיי הקשב למעלה — אלה משפיעים על איך הכלי הזה עצמו מוצג לילד/ה, לא רק על תוכן התשובה.</p>
+    <h2>אילו קשיי למידה נלווים ציינתם? (לא חובה)</h2>
+    <p class="hint">אותו רעיון - שחזור מה שסומן בכלי הפרומפט.</p>
     <div class="chip-list" id="learning-chips">
       <div class="chip" data-learning="reading">קושי בקריאה</div>
       <div class="chip" data-learning="reading_comprehension">קושי בהבנת הנקרא</div>
       <div class="chip" data-learning="writing">קושי בכתיבה</div>
-      <div class="chip" data-learning="expression">קושי בהבעה (בכתב / בעל פה)</div>
+      <div class="chip" data-learning="expression_written">קושי בהבעה בכתב</div>
+      <div class="chip" data-learning="expression_oral">קושי בהבעה בעל פה</div>
+    </div>
+  </div>
+
+  <!-- SETUP: child's strengths (recall from the prompt tool) -->
+  <div class="card">
+    <h2>ואילו חוזקות? (לא חובה)</h2>
+    <p class="hint">שוב, אותן חוזקות שסימנתם שם.</p>
+    <div class="chip-list" id="strength-chips">
+      <div class="chip" data-strength="visual">קריאת מידע חזותי / תרשימים</div>
+      <div class="chip" data-strength="positive_feedback">מגיב/ה טוב לעידוד חיובי</div>
+      <div class="chip" data-strength="examples">נעזר/ת בדוגמה</div>
+      <div class="chip" data-strength="short_tasks">מצליח/ה במשימות קצרות</div>
+      <div class="chip" data-strength="step_breakdown">מצליח/ה כשהמשימה מחולקת לשלבים</div>
+    </div>
+  </div>
+
+  <!-- PARENT GUIDANCE: fidelity check against the actual conversation -->
+  <div class="card">
+    <h2>מה חשוב לבדוק בשיחה בפועל</h2>
+    <p class="hint">עברו על השיחה שהתקיימה בין הילד/ה לבינה, ובדקו מול הרשימה הבאה - זו לא בדיקה שהילד/ה עושה, זו בדיקה שלכם.</p>
+    <ul class="fidelity-list" id="fidelity-list">
+      <li class="fidelity-empty">בחרו למעלה מה סימנתם בכלי הפרומפט, כדי לקבל כאן רשימה מותאמת.</li>
+    </ul>
+  </div>
+
+  <!-- SETUP: level (for the child's own self-check that follows) -->
+  <div class="card">
+    <h2>בנוסף: בדיקה שהילד/ה עושה בעצמו/ה</h2>
+    <p class="hint">זו בדיקה שונה - לא על נאמנות הבינה להתאמות, אלא על נכונות התוכן עצמו. מי מוביל אותה הפעם?</p>
+    <div class="level-grid" id="level-options">
+      <div class="level-option" data-level="1"><strong>1 · הורה מוביל</strong><span>אני מדגימ/ה בקול</span></div>
+      <div class="level-option" data-level="2"><strong>2 · יחד</strong><span>שואל/ת, הילד/ה עונה</span></div>
+      <div class="level-option" data-level="3"><strong>3 · רשת ביטחון</strong><span>הילד/ה מוביל/ה, אני בודק/ת</span></div>
+      <div class="level-option" data-level="4"><strong>4 · עצמאות</strong><span>הילד/ה לבד</span></div>
     </div>
     <div class="reveal tip" id="setup-note"></div>
     <button class="nav-btn next" id="start-btn" style="margin-top:18px;">התחילו את הבדיקה</button>
@@ -228,24 +288,14 @@
     <div class="q-title" id="q-title"></div>
     <p class="q-sub" id="q-sub"></p>
 
-    <div class="meter-label" id="meter-label">&nbsp;</div>
-    <div class="meter-track" id="meter-track">
-      <div class="meter-zone z0" data-zone="0"></div>
-      <div class="meter-zone z1" data-zone="1"></div>
-      <div class="meter-zone z2" data-zone="2"></div>
-    </div>
-    <div class="meter-labels-row">
-      <span>לא בטוח/ה</span>
-      <span>קצת</span>
-      <span>בטוח/ה</span>
+    <div class="reveal tip" id="q-tip"></div>
+
+    <div class="yesno-row" id="yesno-row">
+      <button class="yesno-btn yes" data-answer="yes">כן</button>
+      <button class="yesno-btn no" data-answer="no">לא</button>
     </div>
 
-    <div class="reveal tip" id="q-tip"></div>
-    <div class="reveal affirm" id="q-affirm"></div>
-    <div class="reveal tip" id="risk-box">
-      <span>רשמו כאן מה בדיוק כדאי לבדוק שוב:</span>
-      <textarea id="risk-text" placeholder="למשל: התאריך שהוזכר, המספר בשלב 2..."></textarea>
-    </div>
+    <div class="reveal result" id="q-result"></div>
 
     <div class="nav-row">
       <button class="nav-btn prev" id="prev-btn">הקודם</button>
@@ -289,40 +339,78 @@
 
   const LEARNING_BANNER = {
     reading: 'מומלץ שההורה יקריא את השאלות בקול — גם אם הילד/ה עצמאי/ת בבדיקה עצמה.',
-    reading_comprehension: 'לפני שבוחרים במד, ודאו יחד שהילד/ה הבין/ה למה השאלה מתכוונת — אפשר לנסח אותה מחדש במילים פשוטות.'
+    reading_comprehension: 'לפני שבוחרים במד, ודאו יחד שהילד/ה הבין/ה למה השאלה מתכוונת — אפשר לנסח אותה מחדש במילים פשוטות.',
+    expression_oral: 'אפשר לענות על השאלות בקול במקום לכתוב — ההורה יכול לשאול ולסמן במד במקום הילד/ה.'
+  };
+
+  const STRENGTH_BANNER = {
+    visual: 'הצבעים והנקודות במסך הם כבר רמז חזותי - אפשר להצביע עליהם ולומר בקול מה כל צבע אומר.',
+    positive_feedback: 'חזקו כל תשובה במד - גם "לא בטוח/ה" - במשפט מעודד קצר, לפני שממשיכים לשאלה הבאה.',
+    examples: 'לפני השאלה הראשונה, אפשר להדגים דוגמה אחת יחד - איך הייתם עונים על שאלה דומה ולמה.',
+    short_tasks: 'הכלי כבר מציג שאלה אחת קצרה בכל פעם - זה מתאים בדיוק לאופן שבו הילד/ה מצליח/ה הכי הרבה.',
+    step_breakdown: 'ארבע השאלות מגיעות אחת אחרי השנייה בסדר קבוע - ציינו זאת מראש לילד/ה, זה עוזר לו/ה להיכנס לתהליך.'
+  };
+
+  // parent-facing fidelity checks: "did the AI actually follow the accommodation you configured
+  // in the prompt tool?" - checked against the real conversation, not the child's self-check.
+  const FIDELITY_CHECKS = {
+    impulsivity: 'האם הבינה עצרה וביקשה מהילד/ה לנמק את התשובה הראשונה, לפני שאישרה אותה?',
+    hyperactivity: 'האם הבינה שילבה הפסקות קצרות או אפשרה תנועה, ולא דרשה ריכוז רציף וארוך?',
+    working_memory: 'האם הבינה סיכמה בקצרה אחרי כל שלב, לפני שהמשיכה לשלב הבא?',
+    flexibility: 'האם הבינה הציעה זווית או גישה אחרת כשהילד/ה נתקע/ה, ולא רק חזרה על אותו הסבר?',
+    emotional_regulation: 'האם הבינה הכירה ברגשות הילד/ה (תסכול וכו׳) לפני שהמשיכה בתוכן?',
+    organization: 'האם הבינה עזרה לארגן את השלבים או הרעיונות מראש, לפני שהתחילו לבצע?',
+    task_initiation: 'האם הבינה התחילה מהצעד הקל ביותר, כדי לעזור לילד/ה "להיכנס לעניינים"?',
+    time_regulation: 'האם הבינה חילקה את הזמן ליחידות ברורות וציינה איפה נמצאים בתהליך?',
+    sustained_attention: 'האם הבינה עצרה מדי כמה שלבים כדי לוודא שהילד/ה עדיין ממוקד/ת?',
+    reading: 'האם המשפטים של הבינה היו קצרים ופשוטים, בלי גושי טקסט ארוכים?',
+    reading_comprehension: 'האם הבינה סיכמה רעיונות מרכזיים ובדקה הבנה תוך כדי, לא רק בסוף?',
+    writing: 'האם הבינה צמצמה את כמות הכתיבה הנדרשת מהילד/ה (למשל אפשרה תשובות קצרות)?',
+    expression_written: 'האם הבינה נתנה פתיח משפט להשלמה, במקום לבקש ניסוח פתוח מאפס?',
+    expression_oral: 'האם הבינה נתנה זמן מחשבה ושאלה שאלות עם אפשרויות בחירה?',
+    visual: 'האם הבינה השתמשה בתיאורים חזותיים או הציעה לצייר/לתרשם רעיונות?',
+    positive_feedback: 'האם הבינה חיזקה ניסיונות ותשובות נכונות במילים מעודדות?',
+    examples: 'האם הבינה נתנה דוגמה לפני שביקשה מהילד/ה לנסות בעצמו/ה?',
+    short_tasks: 'האם הבינה חילקה לצעדים קטנים במיוחד, בלי לדרוש התמדה ארוכה בפעימה אחת?',
+    step_breakdown: 'האם הבינה הציגה מראש את רשימת השלבים הצפויים?'
   };
 
   const QUESTIONS = [
     {
-      id: 'relevance',
-      title: 'זה עונה על מה ששאלתי?',
-      sub: 'קראו שוב את השאלה המקורית והשוו לתשובה שקיבלתם',
-      tip: { impulsivity: 'לפני שבוחרים במד — נסו לומר בקול למה זה עונה על השאלה, לא רק להסכים אוטומטית.' }
+      id: 'fit',
+      title: 'האם העזרה שקיבלת מתאימה למשימה?',
+      sub: 'קראו שוב את המשימה המקורית והשוו לעזרה שקיבלתם',
+      tip: { impulsivity: 'לפני שעונים — נסו לומר בקול למה זה מתאים (או לא מתאים) למשימה, לא רק להסכים אוטומטית.' },
+      yes: 'מעולה — העזרה מתאימה. ממשיכים.',
+      no: 'תארו שוב במילים שלכם מה בדיוק המשימה, ובקשו מהבינה למקד את העזרה בדיוק אליה.'
     },
     {
       id: 'plausibility',
-      title: 'זה נשמע לי הגיוני, לפי מה שאני כבר יודע/ת?',
+      title: 'האם המידע שקיבלת הגיוני ומתאים למה שאת/ה כבר יודע/ת?',
       sub: 'אם משהו מרגיש "מוזר" או לא מסתדר — זה סימן לבדוק שוב',
-      tip: { impulsivity: 'עצרו רגע לפני שבוחרים במד, ותנו לילד/ה לנמק במשפט אחד.' }
+      tip: { impulsivity: 'עצרו רגע לפני שעונים, ותנו לילד/ה לנמק במשפט אחד.' },
+      yes: 'מעולה — ממשיכים.',
+      no: 'בקשו מהבינה לבדוק את המידע הזה שוב.'
     },
     {
       id: 'verify',
-      title: 'יש לי דרך לבדוק את זה שוב?',
+      title: 'האם יש לך דרך לבדוק את המידע?',
       sub: 'ספר הלימוד, המורה, הורה, או מקור נוסף',
-      tip: { flexibility: 'אם קשה לחשוב איפה לבדוק — הציעו יחד שתי אפשרויות שונות לבחירה.', organization: 'אם קשה לזכור איפה אפשר לבדוק — הכינו מראש רשימה קבועה של 2–3 מקומות (ספר, מורה, הורה) ותלו אותה ליד.' }
+      tip: { flexibility: 'אם קשה לחשוב איפה לבדוק — הציעו יחד שתי אפשרויות שונות לבחירה.', organization: 'אם קשה לזכור איפה אפשר לבדוק — הכינו מראש רשימה קבועה של 2–3 מקומות (ספר, מורה, הורה) ותלו אותה ליד.' },
+      yes: 'בדקו את המידע, ואת הצעדים הדרושים לביצוע הבדיקה.',
+      no: 'בקשו עזרה מהורה ו/או מורה. עד שהם מגיעים, אפשר לנסות גם לבד: השוו את המידע למה שכתוב במחברת או בספר הלימוד, בדקו אם הוא מסתדר עם משהו שכבר למדתם, או חפשו את אותו המידע במקור נוסף.'
     },
     {
-      id: 'risk',
-      title: 'יש כאן מספרים, תאריכים, שמות או ציטוטים?',
-      sub: 'אלה בדיוק המקומות שהבינה עלולה "לטעות בביטחון מלא"',
-      tip: {},
-      isRisk: true
+      id: 'own_words',
+      title: 'האם השתמשת במילים שלך?',
+      sub: 'לא להעתיק בדיוק את מה שהבינה כתבה, אלא לנסח מחדש',
+      tip: { expression_written: 'אם קשה לנסח מחדש, אפשר להתחיל בלהחליף רק מילה או שתיים - לא לשכתב הכול בבת אחת.' },
+      yes: 'כל הכבוד! קראו שוב את מה שכתבתם, ותקנו אם צריך.',
+      no: 'עדכנו את מה שכתבתם ונסו להשתמש במילים שלכם.'
     }
   ];
 
-  const ZONE_LABELS = ['לא בטוח/ה', 'קצת בטוח/ה', 'בטוח/ה'];
-
-  const state = { level: null, traits: [], learning: [], current: 0, answers: {} }; // answers[qid] = {zone, note}
+  const state = { level: null, traits: [], learning: [], strengths: [], current: 0, answers: {} }; // answers[qid] = 'yes' | 'no'
 
   // ---------- setup ----------
   const levelOptions = document.querySelectorAll('.level-option');
@@ -336,18 +424,31 @@
 
   const traitChips = document.querySelectorAll('.chip[data-trait]');
   const learningChips = document.querySelectorAll('.chip[data-learning]');
+  const strengthChips = document.querySelectorAll('.chip[data-strength]');
   const setupNote = document.getElementById('setup-note');
+  const fidelityList = document.getElementById('fidelity-list');
 
   function refreshSetupNote(){
     const lines = [
       ...state.traits.map(t => TRAIT_BANNER[t]),
-      ...state.learning.map(l => LEARNING_BANNER[l])
+      ...state.learning.map(l => LEARNING_BANNER[l]),
+      ...state.strengths.map(s => STRENGTH_BANNER[s])
     ].filter(Boolean);
     if (lines.length) {
       setupNote.innerHTML = lines.join('<br>');
       setupNote.classList.add('visible');
     } else {
       setupNote.classList.remove('visible');
+    }
+  }
+
+  function refreshFidelityList(){
+    const allSelected = [...state.traits, ...state.learning, ...state.strengths];
+    const checks = allSelected.map(key => FIDELITY_CHECKS[key]).filter(Boolean);
+    if (checks.length) {
+      fidelityList.innerHTML = checks.map(c => `<li>${c}</li>`).join('');
+    } else {
+      fidelityList.innerHTML = '<li class="fidelity-empty">בחרו למעלה מה סימנתם בכלי הפרומפט, כדי לקבל כאן רשימה מותאמת.</li>';
     }
   }
 
@@ -358,6 +459,7 @@
       const idx = state.traits.indexOf(trait);
       if (idx === -1) state.traits.push(trait); else state.traits.splice(idx, 1);
       refreshSetupNote();
+      refreshFidelityList();
     });
   });
 
@@ -368,19 +470,25 @@
       const idx = state.learning.indexOf(item);
       if (idx === -1) state.learning.push(item); else state.learning.splice(idx, 1);
       refreshSetupNote();
+      refreshFidelityList();
       applyLearningAdaptations();
     });
   });
 
-  function applyLearningAdaptations(){
-    let riskPlaceholder = 'למשל: התאריך שהוזכר, המספר בשלב 2...';
-    if (state.learning.includes('writing')) {
-      riskPlaceholder += ' (אפשר גם שההורה ירשום מה שהילד/ה אומר בעל פה)';
-    }
-    riskText.placeholder = riskPlaceholder;
+  strengthChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('selected');
+      const item = chip.dataset.strength;
+      const idx = state.strengths.indexOf(item);
+      if (idx === -1) state.strengths.push(item); else state.strengths.splice(idx, 1);
+      refreshSetupNote();
+      refreshFidelityList();
+    });
+  });
 
+  function applyLearningAdaptations(){
     let teachPlaceholder;
-    if (state.learning.includes('expression')) {
+    if (state.learning.includes('expression_written') || state.learning.includes('expression_oral')) {
       teachPlaceholder = "התחילו ככה: 'הבינה עזרה לי להבין ש...'";
     } else if (state.learning.includes('writing')) {
       teachPlaceholder = 'אפשר גם להגיד את זה בקול ושההורה ירשום, במקום להקליד.';
@@ -402,20 +510,11 @@
   const qCounter = document.getElementById('q-counter');
   const qTitle = document.getElementById('q-title');
   const qSub = document.getElementById('q-sub');
-  const meterLabel = document.getElementById('meter-label');
-  const meterZones = document.querySelectorAll('.meter-zone');
   const qTip = document.getElementById('q-tip');
-  const qAffirm = document.getElementById('q-affirm');
-  const riskBox = document.getElementById('risk-box');
-  const riskText = document.getElementById('risk-text');
+  const yesNoButtons = document.querySelectorAll('.yesno-btn');
+  const qResult = document.getElementById('q-result');
   const prevBtn = document.getElementById('prev-btn');
   const nextBtn = document.getElementById('next-btn');
-
-  function zoneClass(zone){
-    if (zone === 0) return 'zone-low';
-    if (zone === 1) return 'zone-mid';
-    return 'zone-high';
-  }
 
   function renderDots(){
     dotsEl.innerHTML = '';
@@ -424,7 +523,8 @@
       d.className = 'dot';
       if (i === state.current) d.classList.add('current');
       const ans = state.answers[q.id];
-      if (ans) d.classList.add(zoneClass(ans.zone));
+      if (ans === 'yes') d.classList.add('zone-high');
+      if (ans === 'no') d.classList.add('zone-low');
       dotsEl.appendChild(d);
     });
   }
@@ -435,55 +535,46 @@
     qCounter.textContent = `שאלה ${state.current + 1} מתוך ${QUESTIONS.length}`;
     qTitle.textContent = q.title;
     qSub.textContent = q.sub;
-    meterLabel.innerHTML = '&nbsp;';
-    meterZones.forEach(z => z.classList.remove('chosen'));
-    qTip.classList.remove('visible');
-    qAffirm.classList.remove('visible');
-    riskBox.classList.remove('visible');
+
+    const traitTip = q.tip && state.traits.concat(state.learning).map(t => q.tip[t]).filter(Boolean)[0];
+    if (traitTip) {
+      qTip.textContent = traitTip;
+      qTip.classList.add('visible');
+    } else {
+      qTip.classList.remove('visible');
+    }
+
+    yesNoButtons.forEach(b => b.classList.remove('chosen', 'dim'));
+    qResult.classList.remove('visible', 'yes', 'no');
     prevBtn.style.visibility = state.current === 0 ? 'hidden' : 'visible';
     nextBtn.textContent = state.current === QUESTIONS.length - 1 ? 'סיום' : 'המשך';
 
     const existing = state.answers[q.id];
-    if (existing !== undefined) {
-      selectZone(existing.zone, false);
-      if (q.isRisk) riskText.value = existing.note || '';
+    if (existing) {
+      selectAnswer(existing);
       nextBtn.disabled = false;
     } else {
       nextBtn.disabled = true;
-      if (q.isRisk) riskText.value = '';
     }
   }
 
-  function selectZone(zone, animate){
+  function selectAnswer(answer){
     const q = QUESTIONS[state.current];
-    meterZones.forEach(z => z.classList.toggle('chosen', Number(z.dataset.zone) === zone));
-    meterLabel.textContent = ZONE_LABELS[zone];
+    yesNoButtons.forEach(b => {
+      b.classList.toggle('chosen', b.dataset.answer === answer);
+      b.classList.toggle('dim', b.dataset.answer !== answer);
+    });
 
-    const traitTip = q.tip && state.traits.map(t => q.tip[t]).filter(Boolean)[0];
-    if ((zone === 0 || zone === 1) && traitTip) {
-      qTip.textContent = traitTip;
-      qTip.classList.add('visible');
-    } else if (zone === 2) {
-      qAffirm.textContent = 'מעולה — ממשיכים.';
-      qAffirm.classList.add('visible');
-    }
+    qResult.textContent = q[answer];
+    qResult.classList.add('visible', answer);
 
-    if (q.isRisk) {
-      riskBox.classList.add('visible');
-    }
-
-    state.answers[q.id] = { zone, note: q.isRisk ? riskText.value : undefined };
+    state.answers[q.id] = answer;
     nextBtn.disabled = false;
     renderDots();
   }
 
-  meterZones.forEach(z => {
-    z.addEventListener('click', () => selectZone(Number(z.dataset.zone), true));
-  });
-
-  riskText.addEventListener('input', () => {
-    const q = QUESTIONS[state.current];
-    if (state.answers[q.id]) state.answers[q.id].note = riskText.value;
+  yesNoButtons.forEach(b => {
+    b.addEventListener('click', () => selectAnswer(b.dataset.answer));
   });
 
   prevBtn.addEventListener('click', () => {
@@ -508,17 +599,17 @@
     document.getElementById('engine-card').classList.remove('visible');
     summaryEl.classList.add('visible');
     summaryDots.innerHTML = '';
-    let lowCount = 0;
+    let noCount = 0;
     QUESTIONS.forEach(q => {
       const ans = state.answers[q.id];
       const d = document.createElement('div');
-      d.className = 'dot ' + (ans ? zoneClass(ans.zone) : '');
-      if (ans && ans.zone <= 1) lowCount++;
+      d.className = 'dot ' + (ans === 'yes' ? 'zone-high' : ans === 'no' ? 'zone-low' : '');
+      if (ans === 'no') noCount++;
       summaryDots.appendChild(d);
     });
-    summaryMsg.textContent = lowCount === 0
-      ? 'בכל השאלות הרגשתם בטוחים — אפשר להמשיך עם התשובה.'
-      : `ב-${lowCount} שאלות הייתה פחות ודאות — כדאי לעבור עליהן שוב עם מבוגר לפני שממשיכים.`;
+    summaryMsg.textContent = noCount === 0
+      ? 'ענית "כן" על כל השאלות — אפשר להמשיך עם התשובה.'
+      : `ב-${noCount} שאלות עניתם "לא" — עברו על ההנחיות שקיבלתם למעלה לפני שממשיכים.`;
     summaryEl.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
