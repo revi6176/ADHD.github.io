@@ -424,9 +424,22 @@
     </div>
   </div>
 
+  <!-- STEP 5: type of support needed (multi-select, independent axis) -->
+  <div class="card">
+    <h2>7. איזה סיוע הילד/ה צריך?</h2>
+    <p class="hint">אפשר לבחור כמה סוגי סיוע יחד.</p>
+    <div class="chip-list" id="support-chips">
+      <div class="chip" data-support="hint">מתן רמז</div>
+      <div class="chip" data-support="guiding_question">שאלה מכוונת</div>
+      <div class="chip" data-support="task_breakdown">פירוק משימה לחלקים</div>
+      <div class="chip" data-support="example">מתן דוגמה</div>
+      <div class="chip" data-support="visual">הצגת מידע כתוב כתמונה או תרשים</div>
+    </div>
+  </div>
+
   <!-- STEP 3c: child's independent responsibility (free text, optional) -->
   <div class="card">
-    <h2>7. אחריות הילד/ה (לא חובה)</h2>
+    <h2>8. אחריות הילד/ה (לא חובה)</h2>
     <p class="hint">רשמו בחופשיות מה חשוב שיישאר אצל הילד/ה לבד ויתבצע ללא עזרה - גם אם הבינה יכולה לעזור בזה טכנית. זה מגן על העצמאות שכבר יש לילד/ה.</p>
     <div class="field">
       <label for="responsibility">מה צריך להישאר באחריות הילד/ה?</label>
@@ -436,7 +449,7 @@
 
   <!-- STEP 4: wellbeing check-in (real-time, independent axis) -->
   <div class="card">
-    <h2>8. שלומות ורווחה</h2>
+    <h2>9. שלומות ומצב קשב</h2>
     <p class="hint">איך הילד/ה מרגיש/ה ברגע הזה, כרגע - לא באופן כללי. זה יכול להשתנות בכל פעם שמשתמשים בכלי, וגם באמצע אותה משימה.</p>
     <div class="option-grid" id="wellbeing-options">
       <div class="option" data-wellbeing="ready">
@@ -475,7 +488,7 @@
 
   <!-- OUTPUT -->
   <div class="card" id="output-section">
-    <h2>9. הפרומפט המורכב</h2>
+    <h2>10. הפרומפט המורכב</h2>
     <div id="conflict-note"></div>
     <div class="prompt-box" id="prompt-output"></div>
     <div class="output-actions">
@@ -635,6 +648,23 @@
     step_breakdown: 'הילד/ה מצליח/ה כשהמשימה מחולקת לשלבים ברורים - הצג בקצרה את רשימת השלבים הצפויים בתחילת המשימה, לפני שמתחילים לבצע אותם.'
   };
 
+  const SUPPORT_LABELS = {
+    hint: 'מתן רמז',
+    guiding_question: 'שאלה מכוונת',
+    task_breakdown: 'פירוק משימה לחלקים',
+    example: 'מתן דוגמה',
+    visual: 'הצגת מידע כתוב כתמונה או תרשים'
+  };
+
+  // what TYPE of scaffolding move the AI should reach for — independent axis, same pattern as strengths.
+  const SUPPORT_SNIPPETS = {
+    hint: 'כשהילד/ה נתקע/ת, העדף לתת רמז קטן וממוקד על פני הסבר מלא - מספיק כדי לזוז צעד אחד קדימה, לא יותר.',
+    guiding_question: 'העדף לשאול שאלה מכוונת שתוביל את הילד/ה לגלות את התשובה בעצמו/ה, על פני מתן מידע ישירות.',
+    task_breakdown: 'פרק את המשימה לחלקים קטנים וברורים, והתקדם חלק אחר חלק במקום להציג את המשימה כולה בבת אחת.',
+    example: 'לפני שמבקש/ת מהילד/ה לנסות בעצמו/ה, הדגם/י דוגמה דומה (לא זהה) שממחישה את הרעיון.',
+    visual: 'כשרלוונטי, הצג מידע בעזרת תיאור חזותי ברור (כמו תרשים במילים, טבלה קצרה, או רצף מצויר) ולא רק כטקסט רציף.'
+  };
+
   // fixed, always-on closing section — not configurable, appended to every generated prompt
   const CALIBRATION_LINE = 'חשוב: התאם את רמת הסיוע הכוללת לשילוב של כל המידע שנאסף למעלה - הן הקשיים והן החוזקות. הישען על החוזקות כדי לפצות במקומות הקשים, ואל תתייחס לכל היבט בנפרד מהאחרים.';
 
@@ -671,7 +701,7 @@
     }
   };
 
-  const state = { tasks: [], traits: [], learning: [], strengths: [], wellbeing: null }; // traits = ordered selection array
+  const state = { tasks: [], traits: [], learning: [], strengths: [], supports: [], wellbeing: null }; // traits = ordered selection array
 
   // ---------- DOM ----------
   const taskOptions = document.querySelectorAll('#task-options .option');
@@ -680,6 +710,7 @@
   const traitChips = document.querySelectorAll('.chip[data-trait]');
   const learningChips = document.querySelectorAll('.chip[data-learning]');
   const strengthChips = document.querySelectorAll('.chip[data-strength]');
+  const supportChips = document.querySelectorAll('.chip[data-support]');
   const rungs = document.querySelectorAll('.rung');
   const generateBtn = document.getElementById('generate-btn');
   const outputSection = document.getElementById('output-section');
@@ -761,6 +792,20 @@
     });
   });
 
+  supportChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const item = chip.dataset.support;
+      const idx = state.supports.indexOf(item);
+      if (idx === -1) {
+        state.supports.push(item);
+        chip.classList.add('selected');
+      } else {
+        state.supports.splice(idx, 1);
+        chip.classList.remove('selected');
+      }
+    });
+  });
+
   function renumberChips(){
     traitChips.forEach(chip => {
       const trait = chip.dataset.trait;
@@ -835,10 +880,10 @@
     const ageText = age ? `בן/בת ${age}` : '';
     const gradeText = grade ? `בכיתה ${grade}` : '';
     const childDetails = [ageText, gradeText].filter(Boolean).join(', ');
-    const topicText = topic ? topic : 'המשימה שהילד/ה עובד/ת עליה';
+    const topicText = topic ? topic : 'משימה לימודית';
 
     let baseLines = [
-      `אתה עוזר/ת לימודי לילד/ה${childDetails ? ' ' + childDetails : ''} שעובד/ת על ${topicText}.`,
+      `אתה עוזר/ת לימודי לילד/ה${childDetails ? ' ' + childDetails + ',' : ''} שעובד/ת על ${topicText}.`,
       'אל תיתן את התשובה או הפתרון המלא בשום שלב.',
       'עבוד איתו/ה צעד-צעד: בכל פעימה שאל שאלה מנחה אחת או תן רמז קטן אחד, ועצור וחכה לתשובה שלו/ה לפני שתמשיך.',
       'אם הוא/היא טועה — אל תתקן ישירות, שאל שאלה שתעזור לו/ה לגלות את הטעות בעצמו/ה.'
@@ -902,6 +947,13 @@
       if (line) {
         globalInstructions.push(line);
         breakdown.push(`חוזקה - ${STRENGTH_LABELS[item]} → ${line}`);
+      }
+    });
+    state.supports.forEach(item => {
+      const line = SUPPORT_SNIPPETS[item];
+      if (line) {
+        globalInstructions.push(line);
+        breakdown.push(`סוג סיוע - ${SUPPORT_LABELS[item]} → ${line}`);
       }
     });
 
